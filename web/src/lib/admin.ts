@@ -1,6 +1,7 @@
 import { ApiError, request, type Image } from "@/lib/api"
 
 export const SIGNED_OUT = "admin:signed-out"
+export const CHANGED = "admin:changed"
 
 export type StoredImage = Image & { id: number }
 
@@ -10,7 +11,9 @@ export type Values = Record<string, unknown>
 
 async function call<T>(path: string, options?: Parameters<typeof request>[1]) {
   try {
-    return await request<T>(`/api/admin${path}`, options)
+    const result = await request<T>(`/api/admin${path}`, options)
+    if (options?.method && options.method !== "GET") window.dispatchEvent(new Event(CHANGED))
+    return result
   } catch (error) {
     if (error instanceof ApiError && error.status === 401 && !path.startsWith("/login")) {
       window.dispatchEvent(new Event(SIGNED_OUT))
@@ -30,6 +33,7 @@ export const adminApi = {
   update: (path: string, id: number, body: Values) => call<Row>(`/${path}/${id}`, { method: "PUT", body }),
   remove: (path: string, id: number) => call<void>(`/${path}/${id}`, { method: "DELETE" }),
   reorder: (path: string, ids: number[]) => call<void>(`/${path}/order`, { method: "PUT", body: { ids } }),
+  demo: () => call<{ demo: boolean }>("/demo"),
   site: () => call<Values>("/site"),
   saveSite: (body: Values) => call<Values>("/site", { method: "PUT", body }),
   upload: (file: File, alt: string) =>

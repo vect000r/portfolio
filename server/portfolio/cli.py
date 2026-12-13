@@ -10,6 +10,7 @@ from portfolio.auth import accounts
 from portfolio.auth.passwords import WeakPassword
 from portfolio.auth.secrets import AdminNotConfigured, require_keys
 from portfolio.db import make_engine
+from portfolio.seed import demo
 from portfolio.settings import Settings
 
 
@@ -20,7 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     engine = make_engine(settings.database_url)
     try:
         with Session(engine) as db:
-            COMMANDS[args.action](db, settings)
+            COMMANDS[args.group][args.action](db, settings)
     except (accounts.AccountError, AdminNotConfigured, WeakPassword) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -35,8 +36,9 @@ def main(argv: list[str] | None = None) -> int:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m portfolio")
     groups = parser.add_subparsers(dest="group", required=True)
-    admin = groups.add_parser("admin", help="manage the admin account")
-    admin.add_argument("action", choices=sorted(COMMANDS))
+    for group, help_text in (("admin", "manage the admin account"), ("seed", "demo content")):
+        command = groups.add_parser(group, help=help_text)
+        command.add_argument("action", choices=sorted(COMMANDS[group]))
     return parser
 
 
@@ -76,10 +78,26 @@ def _unlock(db: Session, _settings: Settings) -> None:
     print("Login lockouts cleared.")
 
 
-COMMANDS = {
+def _seed_demo(db: Session, settings: Settings) -> None:
+    if demo.seed(db, settings):
+        print("Demo content added. Remove it later with: python -m portfolio seed purge-demo")
+    else:
+        print("Demo content is already there; nothing added.")
+
+
+def _purge_demo(db: Session, settings: Settings) -> None:
+    print(f"Removed {demo.purge(db, settings)} demo items.")
+
+
+ADMIN_COMMANDS = {
     "create": _create,
     "reset-password": _reset_password,
     "totp-enrol": _enrol,
     "reset-totp": _reset_totp,
     "unlock": _unlock,
+}
+
+COMMANDS = {
+    "admin": ADMIN_COMMANDS,
+    "seed": {"demo": _seed_demo, "purge-demo": _purge_demo},
 }

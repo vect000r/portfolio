@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy.orm import Session
 
-from portfolio.models import Project
+from portfolio.models import Project, Skill
 
 PROJECT = {
     "title": "Demo Board",
@@ -153,6 +153,7 @@ def test_bad_site_settings_are_rejected(signed, body):
         ("PUT", "site"),
         ("DELETE", "education/1"),
         ("POST", "media"),
+        ("GET", "demo"),
     ],
 )
 def test_admin_routes_need_a_session(admin, method, path):
@@ -201,3 +202,13 @@ def test_unreadable_body_with_another_content_type_is_rejected(signed):
     response = signed.client.post("/api/admin/skills", content=b"{oops", headers=headers)
 
     assert response.status_code == 422
+
+
+def test_demo_status_follows_the_content(signed):
+    assert signed.client.get("/api/admin/demo").json() == {"demo": False}
+
+    with Session(signed.client.app.state.engine) as db:
+        db.add(Skill(name="Demo", is_demo=True))
+        db.commit()
+
+    assert signed.client.get("/api/admin/demo").json() == {"demo": True}
