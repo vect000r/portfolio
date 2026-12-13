@@ -171,3 +171,25 @@ def test_admin_writes_need_the_csrf_token(signed, method, path):
     )
 
     assert response.status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body"),
+    [
+        ("DELETE", f"skills/{10**30}", None),
+        ("PUT", f"skills/{10**30}", {"name": "Python"}),
+        ("POST", "projects", PROJECT | {"image_id": 10**30}),
+        ("PUT", "site", {"hero_photo_id": 10**30}),
+    ],
+)
+def test_huge_ids_are_rejected(signed, method, path, body):
+    assert send(signed, method, path, body).status_code == 422
+
+
+@pytest.mark.parametrize("body", [rb'{"name": "\ud800"}', rb'{"name": "a", "\ud800": 1}'])
+def test_broken_text_is_rejected(signed, body):
+    headers = signed.write_headers() | {"Content-Type": "application/json"}
+
+    response = signed.client.post("/api/admin/skills", content=body, headers=headers)
+
+    assert response.status_code == 422

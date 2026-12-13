@@ -10,8 +10,9 @@ from sqlalchemy.orm import Session
 from portfolio.models import MediaAsset
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
-MAX_PIXELS = 24_000_000
-MAX_SIDE = 2560
+MAX_PIXELS = 12_200_000
+MAX_COSTLY_PIXELS = 6_500_000
+MAX_SIDE = 2048
 ALLOWED_FORMATS = ("JPEG", "PNG", "WEBP", "GIF")
 
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
@@ -30,21 +31,27 @@ def encode_webp(data: bytes) -> tuple[bytes, int, int]:
             return _reencode(data)
     except (Image.DecompressionBombError, Image.DecompressionBombWarning) as error:
         raise ImageRejected("The image has too many pixels") from error
-    except (UnidentifiedImageError, OSError, SyntaxError) as error:
+    except ImageRejected:
+        raise
+    except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as error:
         raise ImageRejected("Upload a JPEG, PNG, WebP or GIF image") from error
 
 
 def _reencode(data: bytes) -> tuple[bytes, int, int]:
     with Image.open(BytesIO(data), formats=ALLOWED_FORMATS) as source:
+        costly = source.format == "WEBP" or source.mode == "CMYK"
+        if costly and source.width * source.height > MAX_COSTLY_PIXELS:
+            raise ImageRejected("The image has too many pixels")
         source.thumbnail((MAX_SIDE, MAX_SIDE))
-        upright = ImageOps.exif_transpose(source)
-        keeps_profile = upright.mode in ("RGB", "RGBA")
-        profile = upright.info.get("icc_profile") if keeps_profile else None
-        clean = upright.convert("RGBA" if upright.has_transparency_data else "RGB")
-    clean.info.clear()
-    output = BytesIO()
-    clean.save(output, "WEBP", quality=85, icc_profile=profile)
-    return output.getvalue(), clean.width, clean.height
+        ImageOps.exif_transpose(source, in_place=True)
+        keeps_profile = source.mode in ("RGB", "RGBA")
+        profile = source.info.get("icc_profile") if keeps_profile else None
+        wanted = "RGBA" if source.has_transparency_data else "RGB"
+        clean = source if source.mode == wanted else source.convert(wanted)
+        clean.info.clear()
+        output = BytesIO()
+        clean.save(output, "WEBP", quality=85, icc_profile=profile)
+        return output.getvalue(), clean.width, clean.height
 
 
 def store_image(session: Session, media_dir: Path, data: bytes, alt: str = "") -> MediaAsset:

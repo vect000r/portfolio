@@ -1,4 +1,5 @@
 from io import BytesIO
+from zlib import compress, crc32
 
 import pytest
 from PIL import Image
@@ -59,7 +60,7 @@ def test_transparency_is_kept(signed):
 def test_large_images_are_scaled_down(signed):
     body = upload(signed, picture(size=(5000, 1000))).json()
 
-    assert (body["width"], body["height"]) == (2560, 512)
+    assert (body["width"], body["height"]) == (2048, 410)
 
 
 @pytest.mark.parametrize(
@@ -75,10 +76,42 @@ def test_truncated_images_are_rejected(signed):
     assert upload(signed, picture("JPEG", size=(400, 300))[:200]).status_code == 422
 
 
-def test_too_many_pixels_are_rejected(signed, monkeypatch):
-    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 100)
+@pytest.mark.parametrize(
+    ("fmt", "mode", "size"),
+    [
+        ("PNG", "1", (4000, 3100)),
+        ("WEBP", "RGB", (3000, 2200)),
+        ("JPEG", "CMYK", (3000, 2200)),
+    ],
+)
+def test_too_many_pixels_are_rejected(signed, fmt, mode, size):
+    response = upload(signed, picture(fmt, size=size, mode=mode))
 
-    assert upload(signed, picture()).status_code == 422
+    assert response.status_code == 422
+    assert response.json()["detail"] == "The image has too many pixels"
+
+
+def test_phone_sized_photos_are_accepted(signed):
+    body = upload(signed, picture("JPEG", size=(4032, 3024))).json()
+
+    assert (body["width"], body["height"]) == (2048, 1536)
+
+
+def test_oversized_png_metadata_is_rejected(signed):
+    chunk = b"zTXt" + b"k\0\0" + compress(b"a" * 2_000_000)
+    framed = (len(chunk) - 4).to_bytes(4, "big") + chunk + crc32(chunk).to_bytes(4, "big")
+    png = picture()
+
+    assert upload(signed, png[:33] + framed + png[33:]).status_code == 422
+
+
+@pytest.mark.parametrize("fmt", ["JPEG", "PNG", "GIF"])
+def test_appended_script_is_dropped(signed, fmt):
+    data = picture(fmt) + b"<script>alert(1)</script>"
+
+    body = upload(signed, data).json()
+
+    assert b"<script>" not in signed.client.get(body["url"]).content
 
 
 def test_oversized_uploads_are_refused(signed):

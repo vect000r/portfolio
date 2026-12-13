@@ -1,6 +1,7 @@
+import json
 from collections.abc import Callable
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -21,6 +22,7 @@ from portfolio.schemas.admin import (
     EducationWrite,
     ExperienceAdmin,
     ExperienceWrite,
+    Id,
     Order,
     ProjectAdmin,
     ProjectWrite,
@@ -32,7 +34,18 @@ from portfolio.schemas.admin import (
 )
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(require_session)])
-WRITES = [Depends(require_write)]
+
+
+async def _reject_broken_text(request: Request) -> None:
+    if not await request.body():
+        return
+    try:
+        json.dumps(await request.json(), ensure_ascii=False).encode()
+    except UnicodeEncodeError as error:
+        raise HTTPException(status_code=422, detail="The text has invalid characters") from error
+
+
+WRITES = [Depends(require_write), Depends(_reject_broken_text)]
 
 
 def _fields(row, schema: type) -> dict:
@@ -94,7 +107,7 @@ def _register(path: str, model: type, write: type[Write], read: type, present: C
             rows[row_id].order = position
         session.commit()
 
-    def update_row(row_id: int, body: write, session: SessionDep) -> read:
+    def update_row(row_id: Id, body: write, session: SessionDep) -> read:
         row = _find(session, model, row_id)
         values = body.model_dump()
         _require_image(session, values.get("image_id"))
@@ -105,7 +118,7 @@ def _register(path: str, model: type, write: type[Write], read: type, present: C
         session.refresh(row)
         return present(row)
 
-    def delete_row(row_id: int, session: SessionDep) -> None:
+    def delete_row(row_id: Id, session: SessionDep) -> None:
         session.delete(_find(session, model, row_id))
         session.commit()
 

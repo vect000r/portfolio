@@ -23,6 +23,7 @@ from portfolio.schemas.content import (
 EMAIL_PATTERN = r"^([^@\s?&]+@[^@\s?&]+\.[^@\s?&]+)?$"
 SLUG_PATTERN = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 
+Id = Annotated[int, Field(ge=1, le=2**63 - 1)]
 Name = Annotated[str, StringConstraints(min_length=1, max_length=120)]
 LongName = Annotated[str, StringConstraints(min_length=1, max_length=160)]
 Line = Annotated[str, StringConstraints(max_length=120)]
@@ -43,7 +44,7 @@ class ProjectWrite(ProjectLinks, Write):
     slug: Annotated[str, StringConstraints(max_length=120, pattern=SLUG_PATTERN)]
     short_description: Annotated[str, StringConstraints(min_length=1, max_length=300)]
     description: LongText = ""
-    image_id: int | None = None
+    image_id: Id | None = None
     tags: Tags = []
 
 
@@ -83,7 +84,7 @@ class SiteWrite(Write):
     hero_kicker: Line = ""
     hero_headline: Annotated[str, StringConstraints(max_length=200)] = ""
     hero_lede: Annotated[str, StringConstraints(max_length=2000)] = ""
-    hero_photo_id: int | None = None
+    hero_photo_id: Id | None = None
     about_md: LongText = ""
     contact_email: Annotated[str, StringConstraints(max_length=254, pattern=EMAIL_PATTERN)] = ""
     github_url: WebUrl = ""
