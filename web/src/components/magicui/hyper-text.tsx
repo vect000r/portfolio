@@ -33,7 +33,7 @@ export function HyperText({ children, duration = 600 }: { children: string; dura
       <span aria-hidden="true" className="invisible">
         {children}
       </span>
-      <span aria-hidden="true" className="absolute inset-0 overflow-hidden whitespace-nowrap">
+      <span aria-hidden="true" className="absolute inset-0 overflow-hidden whitespace-nowrap underline-offset-[0.25em] group-hover/link:underline">
         {scrambled ?? children}
       </span>
     </span>

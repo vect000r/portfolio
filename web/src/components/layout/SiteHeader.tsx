@@ -11,7 +11,7 @@ const links = [
   { label: "Contact", to: "/#contact" },
 ]
 
-const linkClass = "inline-block py-1 hover:underline"
+const linkClass = "group/link inline-block py-1"
 
 export function SiteHeader({ title }: { title: string }) {
   return (

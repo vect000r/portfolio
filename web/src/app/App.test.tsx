@@ -37,6 +37,15 @@ it("links to every section from the main navigation", () => {
   expect(targets).toEqual(["/", "/#projects", "/#skills", "/#experience", "/blog", "/#contact"])
 })
 
+it("underlines the text the visitor sees when a navigation link is hovered", () => {
+  open("/", ok)
+
+  for (const link of within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link").slice(1)) {
+    expect(link.classList).toContain("group/link")
+    expect(link.querySelector(".absolute")?.classList).toContain("group-hover/link:underline")
+  }
+})
+
 it("says what to do when the site copy cannot be loaded", async () => {
   open("/", () => Promise.reject(new TypeError("offline")))
 
