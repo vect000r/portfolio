@@ -25,5 +25,9 @@ class Settings(BaseSettings):
         return f"sqlite:///{self.database_path}"
 
     @property
+    def media_dir(self) -> Path:
+        return self.data_dir / "media"
+
+    @property
     def backups_dir(self) -> Path:
         return self.data_dir / "backups"
