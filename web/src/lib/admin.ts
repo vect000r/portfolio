@@ -8,6 +8,14 @@ export type Row = { id: number; order: number; is_demo: boolean } & Record<strin
 
 export type Values = Record<string, unknown>
 
+export type Stats = {
+  start: string
+  end: string
+  days: { day: string; views: number }[]
+  paths: { path: string; views: number }[]
+  referrers: { host: string; views: number }[]
+}
+
 async function call<T>(path: string, options?: Parameters<typeof request>[1]) {
   try {
     return await request<T>(`/api/admin${path}`, options)
@@ -32,6 +40,12 @@ export const adminApi = {
   reorder: (path: string, ids: number[]) => call<void>(`/${path}/order`, { method: "PUT", body: { ids } }),
   site: () => call<Values>("/site"),
   saveSite: (body: Values) => call<Values>("/site", { method: "PUT", body }),
+  stats: (from: string, to: string) => {
+    const query = new URLSearchParams()
+    if (from) query.set("from", from)
+    if (to) query.set("to", to)
+    return call<Stats>(`/stats?${query}`)
+  },
   upload: (file: File, alt: string) =>
     call<StoredImage>(`/media?alt=${encodeURIComponent(alt)}`, { method: "POST", body: file }),
 }

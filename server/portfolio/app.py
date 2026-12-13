@@ -8,8 +8,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from portfolio.api import public
-from portfolio.api.admin import auth, blog, content, media
+from portfolio.api.admin import auth, blog, content, media, stats
 from portfolio.api.public import blog as public_blog
+from portfolio.api.public import stats as hits
 from portfolio.auth import throttle
 from portfolio.auth.headers import mark_admin_responses_private
 from portfolio.db import make_engine
@@ -17,6 +18,7 @@ from portfolio.media import routes as media_files
 from portfolio.settings import Settings
 from portfolio.spa import mount_spa
 from portfolio.startup import prepare_database
+from portfolio.stats.collect import RateLimit
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -36,6 +38,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
+    app.state.hit_limit = RateLimit()
+    app.state.stats_purged_on = None
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
@@ -53,6 +57,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(content.router)
     app.include_router(blog.router)
     app.include_router(media.router)
+    app.include_router(stats.router)
+    app.include_router(hits.router)
     app.include_router(media_files.router)
     mark_admin_responses_private(app)
     mount_spa(app, settings.web_dist)

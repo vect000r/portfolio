@@ -8,6 +8,7 @@ from portfolio.models.content import (
     SiteSettings,
     Skill,
 )
+from portfolio.models.stats import PageView
 
 __all__ = [
     "AdminSession",
@@ -17,6 +18,7 @@ __all__ = [
     "LoginChallenge",
     "LoginThrottle",
     "MediaAsset",
+    "PageView",
     "Post",
     "Project",
     "SiteSettings",

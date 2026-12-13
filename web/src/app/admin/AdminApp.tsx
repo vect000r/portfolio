@@ -4,6 +4,7 @@ import { AdminLayout } from "@/app/admin/AdminLayout"
 import { Login } from "@/app/admin/Login"
 import { ResourcePage } from "@/app/admin/ResourcePage"
 import { SitePage } from "@/app/admin/SitePage"
+import { StatsPage } from "@/app/admin/StatsPage"
 import { resources } from "@/components/admin/resources"
 import { secondaryButton } from "@/components/admin/styles"
 import { Loading } from "@/components/ui/Status"
@@ -71,6 +72,7 @@ export function AdminApp() {
               />
             ))}
             <Route path="site" element={<SitePage />} />
+            <Route path="stats" element={<StatsPage />} />
             <Route path="*" element={<p>There is no admin page at this address.</p>} />
           </Route>
         </Routes>
