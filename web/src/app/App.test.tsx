@@ -19,6 +19,7 @@ function empty(overrides: Partial<typeof site> = {}) {
     "/api/skills": [],
     "/api/experience": [],
     "/api/education": [],
+    "/api/blog/posts": { items: [], page: 1, pages: 0, total: 0 },
   })
 }
 
