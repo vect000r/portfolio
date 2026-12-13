@@ -3,25 +3,17 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from portfolio.api.deps import SessionDep
-from portfolio.models import Education, Experience, MediaAsset, Project, SiteSettings, Skill
+from portfolio.api.images import image_read
+from portfolio.models import Education, Experience, Project, SiteSettings, Skill
 from portfolio.schemas.content import (
     EducationRead,
     ExperienceRead,
-    ImageRead,
     ProjectRead,
     SiteRead,
     SkillRead,
 )
 
 router = APIRouter(prefix="/api")
-
-
-def _image(asset: MediaAsset | None) -> ImageRead | None:
-    if asset is None:
-        return None
-    return ImageRead(
-        url=f"/media/{asset.path}", width=asset.width, height=asset.height, alt=asset.alt
-    )
 
 
 def _public_email(address: str) -> str | None:
@@ -40,7 +32,7 @@ def _project(project: Project) -> ProjectRead:
         slug=project.slug,
         short_description=project.short_description,
         description=project.description,
-        image=_image(project.image),
+        image=image_read(project.image),
         live_url=project.live_url or None,
         github_url=project.github_url or None,
         tags=project.tags,
@@ -56,7 +48,7 @@ def site(session: SessionDep, request: Request) -> SiteRead:
         hero_kicker=row.hero_kicker or "",
         hero_headline=row.hero_headline or "",
         hero_lede=row.hero_lede or "",
-        hero_photo=_image(row.hero_photo),
+        hero_photo=image_read(row.hero_photo),
         about_md=row.about_md or "",
         contact_email=_public_email(row.contact_email or fallback_email),
         github_url=row.github_url or None,

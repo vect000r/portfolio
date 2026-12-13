@@ -6,9 +6,10 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from portfolio.api import public
-from portfolio.api.admin import auth
+from portfolio.api.admin import auth, content, media
 from portfolio.auth.headers import mark_admin_responses_private
 from portfolio.db import make_engine
+from portfolio.media import routes as media_files
 from portfolio.settings import Settings
 from portfolio.spa import mount_spa
 from portfolio.startup import prepare_database
@@ -38,6 +39,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(public.router)
     app.include_router(auth.router)
+    app.include_router(content.router)
+    app.include_router(media.router)
+    app.include_router(media_files.router)
     mark_admin_responses_private(app)
     mount_spa(app, settings.web_dist)
     return app
