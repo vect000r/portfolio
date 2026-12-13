@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from portfolio.api import public
 from portfolio.db import make_engine
 from portfolio.settings import Settings
 from portfolio.spa import mount_spa
@@ -33,5 +34,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=503, detail="database unavailable") from None
         return {"status": "ok"}
 
+    app.include_router(public.router)
     mount_spa(app, settings.web_dist)
     return app
