@@ -8,6 +8,28 @@ export type Row = { id: number; order: number; is_demo: boolean } & Record<strin
 
 export type Values = Record<string, unknown>
 
+export type PostStatus = "draft" | "published"
+
+export type PostListed = {
+  id: number
+  slug: string
+  title: string
+  status: PostStatus
+  publish_at: string | null
+  updated_at: string
+  is_demo: boolean
+  tags: string[]
+}
+
+export type Post = PostListed & {
+  summary: string
+  body_md: string
+  cover_media_id: number | null
+  cover: Image | null
+}
+
+export type PostWrite = Pick<Post, "title" | "slug" | "summary" | "body_md" | "cover_media_id" | "status" | "publish_at" | "tags">
+
 export type Stats = {
   start: string
   end: string
@@ -40,6 +62,14 @@ export const adminApi = {
   reorder: (path: string, ids: number[]) => call<void>(`/${path}/order`, { method: "PUT", body: { ids } }),
   site: () => call<Values>("/site"),
   saveSite: (body: Values) => call<Values>("/site", { method: "PUT", body }),
+  posts: () => call<PostListed[]>("/blog/posts"),
+  post: (id: string) => call<Post>(`/blog/posts/${encodeURIComponent(id)}`),
+  createPost: (body: PostWrite) => call<Post>("/blog/posts", { method: "POST", body }),
+  updatePost: (id: number, body: PostWrite) => call<Post>(`/blog/posts/${id}`, { method: "PUT", body }),
+  removePost: (id: number) => call<void>(`/blog/posts/${id}`, { method: "DELETE" }),
+  blogTags: () => call<{ name: string; slug: string }[]>("/blog/tags"),
+  preview: (body_md: string, signal: AbortSignal) =>
+    call<{ body_html: string }>("/blog/preview", { method: "POST", body: { body_md }, signal }),
   stats: (from: string, to: string) => {
     const query = new URLSearchParams()
     if (from) query.set("from", from)
