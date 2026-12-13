@@ -45,6 +45,24 @@ export type Education = {
   location: string
 }
 
+export type Tag = { name: string; slug: string }
+
+export type TagCount = Tag & { posts: number }
+
+export type PostSummary = {
+  slug: string
+  title: string
+  summary: string
+  publish_at: string
+  cover: Image | null
+  tags: Tag[]
+  reading_minutes: number
+}
+
+export type Post = PostSummary & { body_html: string }
+
+export type PostPage = { items: PostSummary[]; page: number; pages: number; total: number }
+
 export class ApiError extends Error {
   readonly status: number
   readonly retryAfter: number | null
@@ -119,4 +137,14 @@ export const api = {
   skills: (signal?: AbortSignal) => request<Skill[]>("/api/skills", { signal }),
   experience: (signal?: AbortSignal) => request<Experience[]>("/api/experience", { signal }),
   education: (signal?: AbortSignal) => request<Education[]>("/api/education", { signal }),
+  posts: (tag: string, page: number, signal?: AbortSignal) => {
+    const query = new URLSearchParams()
+    if (tag) query.set("tag", tag)
+    if (page > 1) query.set("page", String(page))
+    const search = query.size ? `?${query}` : ""
+    return request<PostPage>(`/api/blog/posts${search}`, { signal })
+  },
+  post: (slug: string, signal?: AbortSignal) =>
+    request<Post>(`/api/blog/posts/${encodeURIComponent(slug)}`, { signal }),
+  tags: (signal?: AbortSignal) => request<TagCount[]>("/api/blog/tags", { signal }),
 }

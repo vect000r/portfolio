@@ -54,6 +54,7 @@ class PostSummary(BaseModel):
     publish_at: datetime
     cover: ImageRead | None
     tags: list[TagRead]
+    reading_minutes: int
 
 
 class PostRead(PostSummary):
