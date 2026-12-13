@@ -49,8 +49,11 @@ export class ApiError extends Error {
   readonly status: number
   readonly retryAfter: number | null
 
-  constructor(status: number, message: string, retryAfter: number | null = null) {
+  readonly fields: Record<string, string>
+
+  constructor(status: number, message: string, retryAfter: number | null = null, fields: Record<string, string> = {}) {
     super(message)
+    this.fields = fields
     this.name = "ApiError"
     this.status = status
     this.retryAfter = retryAfter
@@ -70,15 +73,21 @@ function csrfToken() {
   return cookie?.slice(CSRF_COOKIE.length)
 }
 
+type Problem = { loc: (string | number)[]; msg: string }
+
 async function errorFrom(response: Response) {
   const payload: unknown = await response.json().catch(() => null)
   const detail = (payload as { detail?: unknown } | null)?.detail
   const retryAfter = response.headers.get("Retry-After")
-  return new ApiError(
-    response.status,
-    typeof detail === "string" ? detail : `The server answered with error ${response.status}.`,
-    retryAfter ? Number(retryAfter) : null,
+  const problems = Array.isArray(detail) ? (detail as Problem[]) : []
+  const fields = Object.fromEntries(
+    problems.filter((problem) => problem.loc.length > 1).map((problem) => [String(problem.loc[1]), problem.msg]),
   )
+  const message =
+    typeof detail === "string"
+      ? detail
+      : problems.map((problem) => problem.msg).join(" ") || `The server answered with error ${response.status}.`
+  return new ApiError(response.status, message, retryAfter ? Number(retryAfter) : null, fields)
 }
 
 export async function request<T>(path: string, { method = "GET", body, signal }: Options = {}): Promise<T> {
@@ -86,7 +95,7 @@ export async function request<T>(path: string, { method = "GET", body, signal }:
   const token = method === "GET" ? undefined : csrfToken()
   if (token) headers.set("X-CSRF-Token", token)
   let payload: BodyInit | undefined
-  if (body instanceof FormData) {
+  if (body instanceof FormData || body instanceof Blob) {
     payload = body
   } else if (body !== undefined) {
     headers.set("Content-Type", "application/json")

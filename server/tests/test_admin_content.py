@@ -193,3 +193,11 @@ def test_broken_text_is_rejected(signed, body):
     response = signed.client.post("/api/admin/skills", content=body, headers=headers)
 
     assert response.status_code == 422
+
+
+def test_unreadable_body_with_another_content_type_is_rejected(signed):
+    headers = signed.write_headers() | {"Content-Type": "text/plain"}
+
+    response = signed.client.post("/api/admin/skills", content=b"{oops", headers=headers)
+
+    assert response.status_code == 422

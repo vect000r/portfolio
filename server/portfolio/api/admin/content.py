@@ -41,8 +41,8 @@ async def _reject_broken_text(request: Request) -> None:
         return
     try:
         json.dumps(await request.json(), ensure_ascii=False).encode()
-    except UnicodeEncodeError as error:
-        raise HTTPException(status_code=422, detail="The text has invalid characters") from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail="The text could not be read") from error
 
 
 WRITES = [Depends(require_write), Depends(_reject_broken_text)]
