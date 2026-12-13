@@ -1,4 +1,6 @@
 import time
+import tomllib
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -116,3 +118,9 @@ def _wait_until_gone(app, key):
                 return
         time.sleep(0.01)
     pytest.fail(f"{key} was not purged")
+
+
+def test_fly_config_sets_the_public_address():
+    config = tomllib.loads((Path(__file__).parents[2] / "fly.toml").read_text())
+
+    assert config["env"]["PORTFOLIO_PUBLIC_ORIGIN"] == f"https://{config['app']}.fly.dev"

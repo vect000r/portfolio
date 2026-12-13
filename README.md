@@ -56,7 +56,7 @@ fly volumes create data --size 1 --region fra
 fly secrets set PORTFOLIO_SECRET_KEY=... PORTFOLIO_TOTP_KEY=...
 ```
 
-Add `FLY_API_TOKEN` as a repository secret. `PORTFOLIO_CONTACT_EMAIL` and `PORTFOLIO_PUBLIC_ORIGIN` are optional.
+Add `FLY_API_TOKEN` as a repository secret. `PORTFOLIO_CONTACT_EMAIL` is optional. `PORTFOLIO_PUBLIC_ORIGIN` in `fly.toml` is the site address used for link previews and admin sign-in, so change it if you move to your own domain.
 
 The database is migrated when the app starts, after a backup to `/data/backups`.
 
