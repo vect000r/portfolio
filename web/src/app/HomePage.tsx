@@ -8,9 +8,16 @@ import { History } from "@/components/sections/History"
 import { ProjectCards } from "@/components/sections/ProjectCards"
 import { ResourceView } from "@/components/sections/ResourceView"
 import { SkillWiring } from "@/components/sections/SkillWiring"
+import { Writing } from "@/components/sections/Writing"
 import { api } from "@/lib/api"
 import { useResource } from "@/lib/useResource"
 import { useTitle } from "@/lib/useTitle"
+
+const POSTS_SHOWN = 3
+
+function latestPosts(signal: AbortSignal) {
+  return api.posts("", 1, signal).then((found) => found.items.slice(0, POSTS_SHOWN))
+}
 
 export function HomePage() {
   const site = useSite()
@@ -19,8 +26,9 @@ export function HomePage() {
   const skills = useResource(api.skills)
   const experience = useResource(api.experience)
   const education = useResource(api.education)
+  const posts = useResource(latestPosts)
   const { hash } = useLocation()
-  const settled = [site, projects, skills, experience, education].every(
+  const settled = [site, projects, skills, experience, education, posts].every(
     (resource) => resource.status !== "loading",
   )
 
@@ -44,6 +52,7 @@ export function HomePage() {
         </ResourceView>
       </Section>
       <History experience={experience} education={education} />
+      <Writing posts={posts} />
       <Contact site={site.status === "ready" ? site.data : null} />
     </>
   )

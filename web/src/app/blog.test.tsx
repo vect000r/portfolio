@@ -74,3 +74,22 @@ it("says when a post does not exist", async () => {
 
   expect(await screen.findByRole("heading", { name: "Page not found" })).toBeDefined()
 })
+
+it("teases the three latest posts on the home page", async () => {
+  const items = [1, 2, 3, 4].map((n) => ({ ...post, slug: `post-${n}`, title: `Demo ${n}` }))
+  serve({ ...content, "/api/blog/posts": { items, page: 1, pages: 1, total: 4 } })
+  open("/")
+
+  expect((await screen.findByRole("link", { name: "Demo 1" })).getAttribute("href")).toBe("/blog/post-1")
+  expect(screen.getByRole("heading", { level: 3, name: "Demo 3" })).toBeDefined()
+  expect(screen.queryByRole("link", { name: "Demo 4" })).toBeNull()
+  expect(screen.getByRole("link", { name: "All posts" }).getAttribute("href")).toBe("/blog")
+})
+
+it("says when the home page has no posts yet", async () => {
+  serve({ ...content, "/api/blog/posts": { items: [], page: 1, pages: 0, total: 0 } })
+  open("/")
+
+  expect(await screen.findByText("No posts yet.")).toBeDefined()
+  expect(screen.queryByRole("link", { name: "All posts" })).toBeNull()
+})
