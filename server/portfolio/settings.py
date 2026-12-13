@@ -10,6 +10,7 @@ class Settings(BaseSettings):
 
     data_dir: Path = Path("/data")
     web_dist: Path = REPO_ROOT / "web" / "dist"
+    contact_email: str = "contact@example.invalid"
 
     @property
     def database_url(self) -> str:

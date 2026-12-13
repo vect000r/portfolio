@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from portfolio.api import public
 from portfolio.db import make_engine
 from portfolio.settings import Settings
 from portfolio.spa import mount_spa
@@ -25,5 +26,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    app.include_router(public.router)
     mount_spa(app, settings.web_dist)
     return app
