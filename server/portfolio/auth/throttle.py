@@ -1,6 +1,10 @@
+import asyncio
+import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 
-from sqlalchemy import delete
+from sqlalchemy import Engine, delete
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from portfolio.auth.models import LoginThrottle
@@ -18,6 +22,9 @@ ACCOUNT_LIMIT = Limit(failures=10, window=60 * 60, lockout=60 * 60)
 MAX_LOCKOUT = 24 * 60 * 60
 RETENTION = 24 * 60 * 60
 ACCOUNT_KEY = "account"
+PURGE_INTERVAL = 60 * 60
+
+logger = logging.getLogger("uvicorn.error")
 
 
 def limits_for(ip_hash: str) -> dict[str, Limit]:
@@ -55,3 +62,18 @@ def purge_expired(db: Session, now: float) -> None:
             LoginThrottle.updated_at < now - RETENTION, LoginThrottle.locked_until < now
         )
     )
+
+
+async def keep_purging(engine: Engine, clock: Callable[[], float]) -> None:
+    while True:
+        try:
+            await asyncio.to_thread(_purge_once, engine, clock())
+        except SQLAlchemyError:
+            logger.exception("Purging old login failures failed")
+        await asyncio.sleep(PURGE_INTERVAL)
+
+
+def _purge_once(engine: Engine, now: float) -> None:
+    with Session(engine) as db:
+        purge_expired(db, now)
+        db.commit()

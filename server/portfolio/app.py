@@ -1,12 +1,16 @@
+import asyncio
+import time
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from portfolio.api import public
-from portfolio.api.admin import auth, content, media
+from portfolio.api.admin import auth, blog, content, media
+from portfolio.api.public import blog as public_blog
+from portfolio.auth import throttle
 from portfolio.auth.headers import mark_admin_responses_private
 from portfolio.db import make_engine
 from portfolio.media import routes as media_files
@@ -22,7 +26,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         prepare_database(settings)
         app.state.engine = make_engine(settings.database_url)
+        clock = getattr(app.state, "clock", time.time)
+        purging = asyncio.create_task(throttle.keep_purging(app.state.engine, clock))
         yield
+        purging.cancel()
+        with suppress(asyncio.CancelledError):
+            await purging
         app.state.engine.dispose()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -38,8 +47,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(public.router)
+    app.include_router(public_blog.router)
+    app.include_router(public_blog.feed)
     app.include_router(auth.router)
     app.include_router(content.router)
+    app.include_router(blog.router)
     app.include_router(media.router)
     app.include_router(media_files.router)
     mark_admin_responses_private(app)

@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from portfolio.api.deps import reject_broken_text
 from portfolio.auth import login, sessions
 from portfolio.auth.deps import (
     CHALLENGE_COOKIE,
@@ -24,6 +25,7 @@ REJECTED = "Invalid username, password or code"
 
 router = APIRouter(prefix="/api/admin")
 _one_attempt_at_a_time = threading.Lock()
+ATTEMPT = [Depends(same_origin), Depends(reject_broken_text)]
 
 
 class Credentials(BaseModel):
@@ -39,7 +41,7 @@ class CurrentAdmin(BaseModel):
     username: str
 
 
-@router.post("/login", status_code=204, dependencies=[Depends(same_origin)])
+@router.post("/login", status_code=204, dependencies=ATTEMPT)
 def log_in(
     credentials: Credentials, request: Request, response: Response, db: Database, now: Now
 ) -> None:
@@ -52,7 +54,7 @@ def log_in(
     _set_cookie(response, CHALLENGE_COOKIE, challenge, max_age=login.CHALLENGE_LIFETIME)
 
 
-@router.post("/login/code", status_code=204, dependencies=[Depends(same_origin)])
+@router.post("/login/code", status_code=204, dependencies=ATTEMPT)
 def log_in_with_code(
     factor: SecondFactor,
     request: Request,

@@ -1,7 +1,14 @@
-import pytest
-from sqlalchemy import inspect, text
+import time
 
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import inspect, text
+from sqlalchemy.orm import Session
+
+from portfolio.app import create_app
+from portfolio.auth import throttle
 from portfolio.db import make_engine
+from portfolio.models import LoginThrottle
 
 
 def test_health(client):
@@ -37,9 +44,7 @@ def test_built_assets_are_served(client):
     assert client.get("/assets/app.js").text == "console.log(1)"
 
 
-@pytest.mark.parametrize(
-    "path", ["/api/nope", "/api", "/media/x.webp", "/assets/old.js", "/blog/rss.xml"]
-)
+@pytest.mark.parametrize("path", ["/api/nope", "/api", "/media/x.webp", "/assets/old.js"])
 def test_reserved_paths_are_not_swallowed_by_the_spa(client, path):
     assert client.get(path).status_code == 404
 
@@ -63,3 +68,34 @@ def test_database_uses_wal_and_foreign_keys(client):
     with client.app.state.engine.connect() as connection:
         assert connection.execute(text("PRAGMA journal_mode")).scalar() == "wal"
         assert connection.execute(text("PRAGMA foreign_keys")).scalar() == 1
+
+
+def test_old_login_failures_are_purged_at_start_and_while_running(settings, monkeypatch):
+    monkeypatch.setattr(throttle, "PURGE_INTERVAL", 0.01)
+    app = create_app(settings)
+    with TestClient(app):
+        pass
+    _add_failure(settings, "ip:old")
+
+    with TestClient(app):
+        _wait_until_gone(app, "ip:old")
+        _add_failure(settings, "ip:later")
+        _wait_until_gone(app, "ip:later")
+
+
+def _add_failure(settings, key):
+    engine = make_engine(settings.database_url)
+    with Session(engine) as db:
+        db.add(LoginThrottle(key=key, failures=[], level=0, locked_until=0, updated_at=0))
+        db.commit()
+    engine.dispose()
+
+
+def _wait_until_gone(app, key):
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        with Session(app.state.engine) as db:
+            if db.get(LoginThrottle, key) is None:
+                return
+        time.sleep(0.01)
+    pytest.fail(f"{key} was not purged")
