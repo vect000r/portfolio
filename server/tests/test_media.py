@@ -1,3 +1,5 @@
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from zlib import compress, crc32
 
@@ -140,3 +142,13 @@ def test_uploaded_image_can_be_used_by_a_project(signed):
 @pytest.mark.parametrize("name", ["missing.webp", "a" * 32 + ".webp", "..%2Fapp.db"])
 def test_unknown_media_names_are_404(signed, name):
     assert signed.client.get(f"/media/{name}").status_code == 404
+
+
+def test_uploads_are_encoded_on_one_thread(monkeypatch):
+    seen = []
+    monkeypatch.setattr(images, "encode_webp", lambda data: seen.append(threading.get_ident()))
+
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(images.encode_in_turn, [b""] * 8))
+
+    assert len(set(seen)) == 1

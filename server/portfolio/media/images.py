@@ -1,6 +1,6 @@
-import threading
 import uuid
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
 
@@ -17,7 +17,7 @@ ALLOWED_FORMATS = ("JPEG", "PNG", "WEBP", "GIF")
 
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 
-_one_image_at_a_time = threading.Lock()
+_encoder = ThreadPoolExecutor(max_workers=1)
 
 
 class ImageRejected(ValueError):
@@ -35,6 +35,10 @@ def encode_webp(data: bytes) -> tuple[bytes, int, int]:
         raise
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as error:
         raise ImageRejected("Upload a JPEG, PNG, WebP or GIF image") from error
+
+
+def encode_in_turn(data: bytes) -> tuple[bytes, int, int]:
+    return _encoder.submit(encode_webp, data).result()
 
 
 def _reencode(data: bytes) -> tuple[bytes, int, int]:
@@ -55,8 +59,7 @@ def _reencode(data: bytes) -> tuple[bytes, int, int]:
 
 
 def store_image(session: Session, media_dir: Path, data: bytes, alt: str = "") -> MediaAsset:
-    with _one_image_at_a_time:
-        encoded, width, height = encode_webp(data)
+    encoded, width, height = encode_in_turn(data)
     name = f"{uuid.uuid4().hex}.webp"
     media_dir.mkdir(parents=True, exist_ok=True)
     (media_dir / name).write_bytes(encoded)

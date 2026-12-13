@@ -1,0 +1,47 @@
+import { ApiError, request, type Image } from "@/lib/api"
+
+export const SIGNED_OUT = "admin:signed-out"
+
+export type StoredImage = Image & { id: number }
+
+export type Row = { id: number; order: number; is_demo: boolean } & Record<string, unknown>
+
+export type Values = Record<string, unknown>
+
+async function call<T>(path: string, options?: Parameters<typeof request>[1]) {
+  try {
+    return await request<T>(`/api/admin${path}`, options)
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401 && !path.startsWith("/login")) {
+      window.dispatchEvent(new Event(SIGNED_OUT))
+    }
+    throw error
+  }
+}
+
+export const adminApi = {
+  session: () => call<{ username: string }>("/session"),
+  logIn: (username: string, password: string) =>
+    call<void>("/login", { method: "POST", body: { username, password } }),
+  logInWithCode: (code: string) => call<void>("/login/code", { method: "POST", body: { code } }),
+  logOut: () => call<void>("/logout", { method: "POST" }),
+  list: (path: string) => call<Row[]>(`/${path}`),
+  create: (path: string, body: Values) => call<Row>(`/${path}`, { method: "POST", body }),
+  update: (path: string, id: number, body: Values) => call<Row>(`/${path}/${id}`, { method: "PUT", body }),
+  remove: (path: string, id: number) => call<void>(`/${path}/${id}`, { method: "DELETE" }),
+  reorder: (path: string, ids: number[]) => call<void>(`/${path}/order`, { method: "PUT", body: { ids } }),
+  site: () => call<Values>("/site"),
+  saveSite: (body: Values) => call<Values>("/site", { method: "PUT", body }),
+  upload: (file: File, alt: string) =>
+    call<StoredImage>(`/media?alt=${encodeURIComponent(alt)}`, { method: "POST", body: file }),
+}
+
+export function explain(error: unknown) {
+  if (!(error instanceof ApiError)) return "Something went wrong. Try again."
+  if (error.status === 401 && error.message === "Sign in required") return "Sign in again, then retry."
+  if (error.retryAfter) {
+    const minutes = Math.ceil(error.retryAfter / 60)
+    return `${error.message} Wait ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`
+  }
+  return error.message
+}
