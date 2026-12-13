@@ -1,5 +1,7 @@
 import pytest
-from sqlalchemy import text
+from sqlalchemy import inspect, text
+
+from portfolio.db import make_engine
 
 
 def test_health(client):
@@ -7,6 +9,19 @@ def test_health(client):
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_health_reports_a_broken_database_without_details(client, tmp_path):
+    client.app.state.engine = make_engine(f"sqlite:///{tmp_path}")
+
+    response = client.get("/api/health")
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "database unavailable"}
+
+
+def test_start_runs_the_migrations(client):
+    assert inspect(client.app.state.engine).has_table("alembic_version")
 
 
 @pytest.mark.parametrize("path", ["/", "/projects/example", "/admin", "/blog"])

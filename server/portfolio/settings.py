@@ -12,5 +12,13 @@ class Settings(BaseSettings):
     web_dist: Path = REPO_ROOT / "web" / "dist"
 
     @property
+    def database_path(self) -> Path:
+        return self.data_dir / "app.db"
+
+    @property
     def database_url(self) -> str:
-        return f"sqlite:///{self.data_dir / 'app.db'}"
+        return f"sqlite:///{self.database_path}"
+
+    @property
+    def backups_dir(self) -> Path:
+        return self.data_dir / "backups"

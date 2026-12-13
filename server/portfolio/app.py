@@ -1,11 +1,14 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from portfolio.db import make_engine
 from portfolio.settings import Settings
 from portfolio.spa import mount_spa
+from portfolio.startup import prepare_database
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -13,7 +16,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        prepare_database(settings)
         app.state.engine = make_engine(settings.database_url)
         yield
         app.state.engine.dispose()
@@ -23,6 +26,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
+        try:
+            with app.state.engine.connect() as connection:
+                connection.execute(text("PRAGMA schema_version")).scalar()
+        except SQLAlchemyError:
+            raise HTTPException(status_code=503, detail="database unavailable") from None
         return {"status": "ok"}
 
     mount_spa(app, settings.web_dist)

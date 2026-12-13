@@ -5,7 +5,7 @@ from portfolio.settings import Settings
 
 
 def run_migrations() -> None:
-    settings = Settings()
+    settings = context.config.attributes.get("settings") or Settings()
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     engine = make_engine(settings.database_url)
     with engine.connect() as connection:
