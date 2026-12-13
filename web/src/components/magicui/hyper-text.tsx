@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { useReducedMotion } from "@/lib/useReducedMotion"
+import { cn } from "@/lib/utils"
 
 const GLYPHS = "#%@*+=:-<>/"
+const underline = "underline-offset-[0.25em] group-hover/link:underline"
 
 export function HyperText({ children, duration = 600 }: { children: string; duration?: number }) {
   const [scrambled, setShown] = useState<string | null>(null)
@@ -30,12 +32,14 @@ export function HyperText({ children, duration = 600 }: { children: string; dura
   return (
     <span className="relative inline-block" onPointerEnter={scramble}>
       <span className="sr-only">{children}</span>
-      <span aria-hidden="true" className="invisible">
+      <span aria-hidden="true" className={cn(underline, scrambled !== null && "invisible")}>
         {children}
       </span>
-      <span aria-hidden="true" className="absolute inset-0 overflow-hidden whitespace-nowrap underline-offset-[0.25em] group-hover/link:underline">
-        {scrambled ?? children}
-      </span>
+      {scrambled !== null && (
+        <span aria-hidden="true" className={cn(underline, "absolute inset-0 overflow-hidden")}>
+          {scrambled}
+        </span>
+      )}
     </span>
   )
 }

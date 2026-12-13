@@ -14,7 +14,7 @@ function stubFrames() {
 }
 
 function visibleText(container: HTMLElement) {
-  return container.querySelector(".absolute")?.textContent
+  return container.querySelector("[aria-hidden]:not(.invisible)")?.textContent
 }
 
 describe("HyperText", () => {
@@ -59,11 +59,11 @@ describe("MagicCard", () => {
 describe("AnimatedBeam", () => {
   function beam() {
     const containerRef = createRef<HTMLDivElement>()
-    const from = document.createElement("button")
-    const to = document.createElement("div")
     return render(
       <div ref={containerRef}>
-        <AnimatedBeam containerRef={containerRef} from={from} to={to} />
+        <button id="from" />
+        <div id="to" />
+        <AnimatedBeam containerRef={containerRef} fromId="from" toId="to" />
       </div>,
     ).container.querySelector("svg")!
   }
