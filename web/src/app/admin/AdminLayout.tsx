@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Link, NavLink, Outlet } from "react-router"
+import { DemoBanner } from "@/components/admin/DemoBanner"
 import { ErrorText } from "@/components/admin/ErrorText"
 import { resources } from "@/components/admin/resources"
 import { secondaryButton } from "@/components/admin/styles"
@@ -53,6 +54,7 @@ export function AdminLayout({ onSignedOut }: { onSignedOut: () => void }) {
           </button>
         </div>
       </header>
+      <DemoBanner />
       <ErrorText message={problem} />
       <main className="py-6">
         <Outlet />

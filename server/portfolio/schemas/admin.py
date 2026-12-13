@@ -119,6 +119,10 @@ class SiteAdmin(SiteWrite):
     hero_photo: ImageRead | None = None
 
 
+class DemoStatus(BaseModel):
+    demo: bool
+
+
 class Order(Write):
     ids: list[int]
 

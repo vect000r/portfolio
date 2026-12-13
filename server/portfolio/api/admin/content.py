@@ -17,6 +17,7 @@ from portfolio.models import (
     Skill,
 )
 from portfolio.schemas.admin import (
+    DemoStatus,
     EducationAdmin,
     EducationWrite,
     ExperienceAdmin,
@@ -31,6 +32,7 @@ from portfolio.schemas.admin import (
     SkillWrite,
     Write,
 )
+from portfolio.seed.demo import has_demo
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(require_session)])
 
@@ -129,6 +131,11 @@ def _site(row: SiteSettings) -> SiteAdmin:
     values = {name: getattr(row, name) or "" for name in SiteWrite.model_fields}
     values["hero_photo_id"] = row.hero_photo_id
     return SiteAdmin(**values, hero_photo=image_read(row.hero_photo))
+
+
+@router.get("/demo")
+def read_demo(session: SessionDep) -> DemoStatus:
+    return DemoStatus(demo=has_demo(session))
 
 
 @router.get("/site")

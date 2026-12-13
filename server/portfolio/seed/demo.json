@@ -1,0 +1,143 @@
+{
+  "site": {
+    "site_title": "Demo Person",
+    "hero_kicker": "Demo content",
+    "hero_headline": "Software developer who likes interfaces that answer back.",
+    "hero_lede": "This is demo text. Real words, work and a photo will replace it.",
+    "about_md": "This is demo text about a person who does not exist."
+  },
+  "skills": [
+    "Python (demo)",
+    "FastAPI (demo)",
+    "TypeScript (demo)",
+    "React (demo)",
+    "SQLite (demo)",
+    "Docker (demo)",
+    "CSS (demo)",
+    "Git (demo)",
+    "Linux (demo)",
+    "Testing (demo)"
+  ],
+  "projects": [
+    {
+      "title": "Demo Signal Board",
+      "slug": "demo-signal-board",
+      "short_description": "An example dashboard that turns noisy sensor readings into one calm screen, with alerts only when something changes.",
+      "description": "Demo entry. The readings, the sensors and the board are all made up.",
+      "tags": [
+        "Python (demo)",
+        "FastAPI (demo)",
+        "React (demo)"
+      ],
+      "github_url": "https://example.com/demo-signal-board"
+    },
+    {
+      "title": "Demo Tide Tables",
+      "slug": "demo-tide-tables",
+      "short_description": "An example offline-first app for checking tides from a small boat.",
+      "description": "Demo entry. Do not sail by it.",
+      "tags": [
+        "TypeScript (demo)",
+        "React (demo)",
+        "SQLite (demo)"
+      ],
+      "github_url": "https://example.com/demo-tide-tables"
+    },
+    {
+      "title": "Demo Parcel API",
+      "slug": "demo-parcel-api",
+      "short_description": "An example service that tracks parcels across made-up couriers.",
+      "description": "Demo entry. No parcels were harmed.",
+      "tags": [
+        "Python (demo)",
+        "FastAPI (demo)",
+        "SQLite (demo)",
+        "Docker (demo)"
+      ],
+      "github_url": "https://example.com/demo-parcel-api"
+    },
+    {
+      "title": "Demo Glyph Press",
+      "slug": "demo-glyph-press",
+      "short_description": "An example tool that prints photographs as text characters.",
+      "description": "Demo entry. Works best on photos that do not exist.",
+      "tags": [
+        "TypeScript (demo)",
+        "Docker (demo)"
+      ],
+      "github_url": "https://example.com/demo-glyph-press"
+    }
+  ],
+  "experience": [
+    {
+      "company": "Example Labs",
+      "role": "Software developer",
+      "description": "Demo entry. Builds internal tools and keeps them boring to run.",
+      "technologies": [
+        "Python (demo)",
+        "React (demo)"
+      ],
+      "start_years_ago": 2,
+      "end_years_ago": null
+    },
+    {
+      "company": "Example Works",
+      "role": "Junior developer",
+      "description": "Demo entry. Learned to delete more code than gets written.",
+      "technologies": [
+        "TypeScript (demo)"
+      ],
+      "start_years_ago": 4,
+      "end_years_ago": 2
+    }
+  ],
+  "education": [
+    {
+      "school": "Example University",
+      "degree": "BSc Computer Science",
+      "description": "Demo entry. Final project on drawing with characters.",
+      "start_years_ago": 7,
+      "end_years_ago": 4
+    },
+    {
+      "school": "Example Institute",
+      "degree": "Summer school in interaction design",
+      "description": "Demo entry. Six weeks of paper prototypes.",
+      "start_years_ago": 5,
+      "end_years_ago": 5
+    }
+  ],
+  "posts": [
+    {
+      "title": "Demo post: a cursor is a question",
+      "slug": "demo-post-a-cursor-is-a-question",
+      "summary": "Example teaser about interfaces that respond before you click.",
+      "body_md": "This is a demo post.\n\n## A small example\n\n- The pointer moves.\n- The page answers.\n",
+      "tags": [
+        "Demo interfaces",
+        "Demo notes"
+      ],
+      "published_days_ago": 10
+    },
+    {
+      "title": "Demo post: SQLite is enough",
+      "slug": "demo-post-sqlite-is-enough",
+      "summary": "Example teaser about small sites and small databases.",
+      "body_md": "This is a demo post.\n\n```sql\nSELECT 'demo';\n```\n",
+      "tags": [
+        "Demo databases"
+      ],
+      "published_days_ago": 3
+    },
+    {
+      "title": "Demo draft: not ready yet",
+      "slug": "demo-draft-not-ready-yet",
+      "summary": "Example draft that only the admin can see.",
+      "body_md": "This is a demo draft.\n",
+      "tags": [
+        "Demo notes"
+      ],
+      "published_days_ago": null
+    }
+  ]
+}

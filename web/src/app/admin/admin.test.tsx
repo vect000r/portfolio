@@ -20,6 +20,7 @@ const site = {
 beforeEach(() => {
   serveAdmin({
     "GET /api/admin/session": [[200, { username: "owner" }]],
+    "GET /api/admin/demo": [[200, { demo: false }]],
     "GET /api/admin/projects": [[200, []]],
     "GET /api/admin/skills": [[200, [skill(1, "Python"), skill(2, "React")]]],
     "GET /api/admin/site": [[200, site]],
@@ -218,6 +219,24 @@ it("signs out", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Sign out" }))
 
   expect(await screen.findByRole("heading", { name: "Sign in" })).toBeDefined()
+})
+
+it("warns on every admin page while demo content is live", async () => {
+  answer("GET /api/admin/demo", [200, { demo: true }])
+  open("/admin/site")
+
+  expect(await screen.findByText("Demo content is live")).toBeTruthy()
+})
+
+it("drops the warning once a change removes the last demo item", async () => {
+  answer("GET /api/admin/demo", [200, { demo: true }], [200, { demo: false }])
+  answer("PUT /api/admin/site", [200, site])
+  open("/admin/site")
+  await screen.findByText("Demo content is live")
+
+  fireEvent.click(await screen.findByRole("button", { name: "Save site" }))
+
+  await waitFor(() => expect(screen.queryByText("Demo content is live")).toBeNull())
 })
 
 const stats = {
