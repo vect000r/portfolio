@@ -1,8 +1,15 @@
+import { Route, Routes } from "react-router"
+import { HomePage } from "@/app/HomePage"
+import { NotFoundPage } from "@/app/NotFoundPage"
+import { Layout } from "@/components/layout/Layout"
+
 export function App() {
   return (
-    <main className="p-8">
-      <h1 className="text-3xl font-bold">Portfolio</h1>
-      <p className="mt-4">This site is being rebuilt.</p>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   )
 }
