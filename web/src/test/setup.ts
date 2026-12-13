@@ -11,6 +11,7 @@ class ResizeObserverStub {
 beforeEach(() => {
   vi.stubGlobal("ResizeObserver", ResizeObserverStub)
   setReducedMotion(false)
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null)
 })
 
 afterEach(() => {

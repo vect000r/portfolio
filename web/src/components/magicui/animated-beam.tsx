@@ -4,20 +4,22 @@ import { useReducedMotion } from "@/lib/useReducedMotion"
 
 type Props = {
   containerRef: RefObject<HTMLElement | null>
-  from: HTMLElement
-  to: HTMLElement
+  fromId: string
+  toId: string
   duration?: number
   delay?: number
 }
 
-export function AnimatedBeam({ containerRef, from, to, duration = 2.4, delay = 0 }: Props) {
+export function AnimatedBeam({ containerRef, fromId, toId, duration = 2.4, delay = 0 }: Props) {
   const id = useId()
   const still = useReducedMotion()
   const [shape, setShape] = useState({ d: "", width: 0, height: 0, x1: 0, x2: 0 })
 
   useEffect(() => {
     const container = containerRef.current
-    if (!container) return
+    const from = document.getElementById(fromId)
+    const to = document.getElementById(toId)
+    if (!container || !from || !to) return
     const update = () => {
       const box = container.getBoundingClientRect()
       const a = from.getBoundingClientRect()
@@ -39,7 +41,7 @@ export function AnimatedBeam({ containerRef, from, to, duration = 2.4, delay = 0
     observer.observe(container)
     update()
     return () => observer.disconnect()
-  }, [containerRef, from, to])
+  }, [containerRef, fromId, toId])
 
   const span = shape.x2 - shape.x1
 
