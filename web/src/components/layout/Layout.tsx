@@ -1,0 +1,31 @@
+import { useEffect } from "react"
+import { Outlet } from "react-router"
+import { SiteFooter } from "@/components/layout/SiteFooter"
+import { SiteHeader } from "@/components/layout/SiteHeader"
+import { api } from "@/lib/api"
+import { useResource } from "@/lib/useResource"
+
+export function Layout() {
+  const site = useResource(api.site)
+  const title = site.status === "ready" ? site.data.site_title : ""
+
+  useEffect(() => {
+    if (title) document.title = title
+  }, [title])
+
+  return (
+    <div className="flex min-h-svh flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-paper focus:p-3 focus:text-background"
+      >
+        Skip to content
+      </a>
+      <SiteHeader title={title || "Home"} />
+      <main id="main" tabIndex={-1} className="flex-1">
+        <Outlet context={site} />
+      </main>
+      <SiteFooter />
+    </div>
+  )
+}
