@@ -6,6 +6,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from portfolio.api import public
+from portfolio.api.admin import auth
+from portfolio.auth.headers import mark_admin_responses_private
 from portfolio.db import make_engine
 from portfolio.settings import Settings
 from portfolio.spa import mount_spa
@@ -35,5 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(public.router)
+    app.include_router(auth.router)
+    mark_admin_responses_private(app)
     mount_spa(app, settings.web_dist)
     return app

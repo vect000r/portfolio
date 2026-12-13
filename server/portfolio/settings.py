@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -11,6 +12,9 @@ class Settings(BaseSettings):
     data_dir: Path = Path("/data")
     web_dist: Path = REPO_ROOT / "web" / "dist"
     contact_email: str = "contact@example.invalid"
+    secret_key: SecretStr | None = None
+    totp_key: SecretStr | None = None
+    public_origin: str | None = None
 
     @property
     def database_path(self) -> Path:

@@ -30,7 +30,7 @@ def test_client_routes_get_the_spa(client, path):
 
     assert response.status_code == 200
     assert response.text == "<main>spa</main>"
-    assert response.headers["cache-control"] == "no-cache"
+    assert response.headers["cache-control"] == ("no-store" if path == "/admin" else "no-cache")
 
 
 def test_built_assets_are_served(client):
