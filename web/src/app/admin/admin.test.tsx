@@ -1,13 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { MemoryRouter } from "react-router"
-import { beforeEach, expect, it, vi } from "vitest"
-import { App } from "@/app/App"
-
-type Call = { method: string; path: string; body: unknown; headers: Headers }
-type Reply = [number, unknown?, Record<string, string>?]
-
-const calls: Call[] = []
-let replies: Record<string, Reply[]>
+import { fireEvent, screen, waitFor } from "@testing-library/react"
+import { beforeEach, expect, it } from "vitest"
+import { answer, open, press, sent, serveAdmin, type } from "@/test/adminServer"
 
 const skill = (id: number, name: string, is_demo = false) => ({ id, order: id, is_demo, name })
 
@@ -24,45 +17,14 @@ const site = {
   linkedin_url: "",
 }
 
-function answer(route: string, ...queue: Reply[]) {
-  replies[route] = queue
-}
-
 beforeEach(() => {
-  calls.length = 0
-  replies = {
+  serveAdmin({
     "GET /api/admin/session": [[200, { username: "owner" }]],
     "GET /api/admin/projects": [[200, []]],
     "GET /api/admin/skills": [[200, [skill(1, "Python"), skill(2, "React")]]],
     "GET /api/admin/site": [[200, site]],
-  }
-  vi.spyOn(document, "cookie", "get").mockReturnValue("__Host-csrf=token")
-  vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
-    const method = init.method ?? "GET"
-    const path = url.split("?")[0]
-    const body = typeof init.body === "string" ? (JSON.parse(init.body) as unknown) : init.body
-    calls.push({ method, path: url, body, headers: init.headers as Headers })
-    const queue = replies[`${method} ${path}`]
-    if (!queue) return Promise.reject(new Error(`unexpected ${method} ${path}`))
-    const [status, payload, headers] = queue.length > 1 ? queue.shift()! : queue[0]
-    return Promise.resolve(
-      new Response(status === 204 ? null : JSON.stringify(payload ?? {}), { status, headers }),
-    )
   })
 })
-
-function open(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  )
-}
-
-const type = (label: string | RegExp, value: string) =>
-  fireEvent.change(screen.getByLabelText(label), { target: { value } })
-const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }))
-const sent = (method: string) => calls.filter((call) => call.method === method)
 
 it("signs in with the password and then the code", async () => {
   answer("GET /api/admin/session", [401, { detail: "Sign in required" }])

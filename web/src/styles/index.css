@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./post.css";
 
 @theme {
   --color-*: initial;

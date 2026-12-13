@@ -11,6 +11,7 @@ const links = [
     to: index === 0 ? "/admin" : `/admin/${resource.path}`,
     label: resource.title,
   })),
+  { to: "/admin/blog", label: "Blog" },
   { to: "/admin/site", label: "Site" },
 ]
 
@@ -35,7 +36,7 @@ export function AdminLayout({ onSignedOut }: { onSignedOut: () => void }) {
             <NavLink
               key={link.to}
               to={link.to}
-              end
+              end={link.to === "/admin"}
               className="underline-offset-4 hover:underline aria-[current=page]:font-bold aria-[current=page]:underline"
             >
               {link.label}

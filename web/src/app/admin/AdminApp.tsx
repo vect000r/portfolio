@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react"
 import { Route, Routes } from "react-router"
 import { AdminLayout } from "@/app/admin/AdminLayout"
+import { BlogPage } from "@/app/admin/BlogPage"
 import { Login } from "@/app/admin/Login"
+import { PostRoute } from "@/app/admin/PostEditor"
 import { ResourcePage } from "@/app/admin/ResourcePage"
 import { SitePage } from "@/app/admin/SitePage"
 import { resources } from "@/components/admin/resources"
@@ -70,6 +72,9 @@ export function AdminApp() {
                 element={<ResourcePage key={resource.path} resource={resource} />}
               />
             ))}
+            <Route path="blog" element={<BlogPage />} />
+            <Route path="blog/new" element={<PostRoute />} />
+            <Route path="blog/:id" element={<PostRoute />} />
             <Route path="site" element={<SitePage />} />
             <Route path="*" element={<p>There is no admin page at this address.</p>} />
           </Route>
