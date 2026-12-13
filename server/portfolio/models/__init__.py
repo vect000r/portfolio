@@ -1,4 +1,5 @@
 from portfolio.auth.models import AdminSession, AdminUser, LoginChallenge, LoginThrottle
+from portfolio.models.blog import Post, Tag, post_tags
 from portfolio.models.content import (
     Education,
     Experience,
@@ -16,7 +17,10 @@ __all__ = [
     "LoginChallenge",
     "LoginThrottle",
     "MediaAsset",
+    "Post",
     "Project",
     "SiteSettings",
     "Skill",
+    "Tag",
+    "post_tags",
 ]

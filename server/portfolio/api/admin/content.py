@@ -1,12 +1,11 @@
-import json
 from collections.abc import Callable
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from portfolio.api.deps import SessionDep
+from portfolio.api.deps import SessionDep, reject_broken_text
 from portfolio.api.images import image_read
 from portfolio.auth.deps import require_session, require_write
 from portfolio.models import (
@@ -36,16 +35,7 @@ from portfolio.schemas.admin import (
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(require_session)])
 
 
-async def _reject_broken_text(request: Request) -> None:
-    if not await request.body():
-        return
-    try:
-        json.dumps(await request.json(), ensure_ascii=False).encode()
-    except UnicodeEncodeError as error:
-        raise HTTPException(status_code=422, detail="The text has invalid characters") from error
-
-
-WRITES = [Depends(require_write), Depends(_reject_broken_text)]
+WRITES = [Depends(require_write), Depends(reject_broken_text)]
 
 
 def _fields(row, schema: type) -> dict:
@@ -66,19 +56,19 @@ def _plain(schema: type) -> Callable:
     return lambda row: schema(**_fields(row, schema))
 
 
-def _require_image(session: Session, image_id: int | None) -> None:
+def require_image(session: Session, image_id: int | None) -> None:
     if image_id is not None and session.get(MediaAsset, image_id) is None:
         raise HTTPException(status_code=422, detail="That image does not exist")
 
 
-def _save(session: Session) -> None:
+def save(session: Session) -> None:
     try:
         session.commit()
     except IntegrityError as error:
         raise HTTPException(status_code=409, detail="That name or slug is already used") from error
 
 
-def _find(session: Session, model: type, row_id: int):
+def find_row(session: Session, model: type, row_id: int):
     row = session.get(model, row_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Not found")
@@ -92,11 +82,11 @@ def _register(path: str, model: type, write: type[Write], read: type, present: C
 
     def create_row(body: write, session: SessionDep) -> read:
         values = body.model_dump()
-        _require_image(session, values.get("image_id"))
+        require_image(session, values.get("image_id"))
         last = session.scalar(select(func.max(model.order)))
         row = model(**values, order=0 if last is None else last + 1)
         session.add(row)
-        _save(session)
+        save(session)
         return present(row)
 
     def reorder_rows(body: Order, session: SessionDep) -> None:
@@ -108,18 +98,18 @@ def _register(path: str, model: type, write: type[Write], read: type, present: C
         session.commit()
 
     def update_row(row_id: Id, body: write, session: SessionDep) -> read:
-        row = _find(session, model, row_id)
+        row = find_row(session, model, row_id)
         values = body.model_dump()
-        _require_image(session, values.get("image_id"))
+        require_image(session, values.get("image_id"))
         for name, value in values.items():
             setattr(row, name, value)
         row.is_demo = False
-        _save(session)
+        save(session)
         session.refresh(row)
         return present(row)
 
     def delete_row(row_id: Id, session: SessionDep) -> None:
-        session.delete(_find(session, model, row_id))
+        session.delete(find_row(session, model, row_id))
         session.commit()
 
     router.get(path)(list_rows)
@@ -148,7 +138,7 @@ def read_site(session: SessionDep) -> SiteAdmin:
 
 @router.put("/site", dependencies=WRITES)
 def write_site(body: SiteWrite, session: SessionDep) -> SiteAdmin:
-    _require_image(session, body.hero_photo_id)
+    require_image(session, body.hero_photo_id)
     row = session.get(SiteSettings, 1)
     if row is None:
         row = SiteSettings(id=1)

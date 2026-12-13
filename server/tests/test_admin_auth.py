@@ -266,3 +266,19 @@ def test_missing_keys_turn_the_admin_off(client):
     )
 
     assert response.status_code == 503
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        ("/api/admin/login", '{"username": "owner", "password": "\\ud800"}'),
+        ("/api/admin/login", '{"username": "\\udfff", "password": "x"}'),
+        ("/api/admin/login/code", '{"code": "\\ud800"}'),
+        ("/api/admin/login", "not json"),
+    ],
+)
+@pytest.mark.parametrize("content_type", ["application/json", "text/plain"])
+def test_broken_login_text_is_refused_not_a_crash(admin, path, body, content_type):
+    headers = {"Origin": ORIGIN, "Content-Type": content_type}
+
+    assert admin.client.post(path, content=body, headers=headers).status_code == 422
