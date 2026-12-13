@@ -20,7 +20,7 @@ function Article({ post }: { post: Post }) {
         description={post.summary}
         path={`/blog/${post.slug}`}
         type="article"
-        image={post.cover?.url}
+        image={post.cover?.url ?? "/og.png"}
       />
       <h1>{post.title}</h1>
       <p className="mt-4 text-orchid">

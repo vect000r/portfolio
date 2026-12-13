@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { expect, it, vi } from "vitest"
 import { content, serve, site } from "@/test/fixtures"
@@ -34,7 +34,7 @@ it("shows the hero copy from the API inside the page layout", async () => {
   expect(screen.getByRole("main")).toBeDefined()
   expect(screen.getByRole("contentinfo").textContent).toContain("MIT")
   expect(screen.getByText("Skip to content").getAttribute("href")).toBe("#main")
-  expect(document.title).toBe("Ada Example")
+  await waitFor(() => expect(document.title).toBe("Ada Example"))
 })
 
 it("replaces the placeholder with the uploaded photo and its alt text", async () => {

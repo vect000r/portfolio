@@ -31,13 +31,27 @@ def test_start_runs_the_migrations(client):
     assert inspect(client.app.state.engine).has_table("alembic_version")
 
 
-@pytest.mark.parametrize("path", ["/", "/projects/example", "/admin", "/blog"])
+@pytest.mark.parametrize("path", ["/", "/admin", "/admin/skills", "/blog"])
 def test_client_routes_get_the_spa(client, path):
     response = client.get(path)
 
     assert response.status_code == 200
     assert response.text == "<main>spa</main>"
-    assert response.headers["cache-control"] == ("no-store" if path == "/admin" else "no-cache")
+    private = path.startswith("/admin")
+    assert response.headers["cache-control"] == ("no-store" if private else "no-cache")
+
+
+@pytest.mark.parametrize("path", ["/nowhere", "/projects/missing", "/blog/missing"])
+def test_unknown_pages_show_the_spa_with_a_404(client, path):
+    response = client.get(path)
+
+    assert response.status_code == 404
+    assert response.text == "<main>spa</main>"
+
+
+@pytest.mark.parametrize("path", ["/%00", "/" + "a" * 5000])
+def test_unreadable_paths_are_a_plain_404(client, path):
+    assert client.get(path).status_code == 404
 
 
 def test_built_assets_are_served(client):
@@ -61,7 +75,10 @@ def test_missing_build_gives_404(client, settings):
 
 
 def test_api_docs_are_off(client):
-    assert client.get("/openapi.json").text == "<main>spa</main>"
+    response = client.get("/openapi.json")
+
+    assert response.status_code == 404
+    assert response.text == "<main>spa</main>"
 
 
 def test_database_uses_wal_and_foreign_keys(client):

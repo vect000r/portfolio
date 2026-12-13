@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { useLocation } from "react-router"
+import { PageMeta } from "@/components/layout/PageMeta"
 import { Section } from "@/components/layout/Section"
 import { useSite } from "@/components/layout/useSite"
 import { Hero } from "@/components/hero/Hero"
@@ -38,6 +39,14 @@ export function HomePage() {
 
   return (
     <>
+      {site.status === "ready" && (
+        <PageMeta
+          title={site.data.site_title || "Portfolio"}
+          description={site.data.hero_headline || site.data.hero_lede}
+          path="/"
+          image={site.data.hero_photo?.url ?? "/og.png"}
+        />
+      )}
       <Hero site={site} />
       <Section id="projects" title="Projects">
         <ResourceView resource={projects} empty="No projects to show yet.">
