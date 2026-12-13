@@ -1,4 +1,3 @@
-import { useEffect } from "react"
 import { Outlet, useLocation } from "react-router"
 import { SiteFooter } from "@/components/layout/SiteFooter"
 import { SiteHeader } from "@/components/layout/SiteHeader"
@@ -9,10 +8,6 @@ export function Layout() {
   const site = useResource(api.site)
   const overHero = useLocation().pathname === "/"
   const title = site.status === "ready" ? site.data.site_title : ""
-
-  useEffect(() => {
-    if (title) document.title = title
-  }, [title])
 
   return (
     <div className="flex min-h-svh flex-col">

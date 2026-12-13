@@ -1,8 +1,11 @@
 import { Link } from "react-router"
 import { buttonClass, containerClass } from "@/components/ui/styles"
+import { useTitle } from "@/lib/useTitle"
 import { cn } from "@/lib/utils"
 
 export function NotFoundPage() {
+  useTitle("Page not found")
+
   return (
     <div className={cn(containerClass, "py-20")}>
       <h1>Page not found</h1>

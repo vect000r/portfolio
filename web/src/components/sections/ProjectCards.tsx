@@ -21,7 +21,9 @@ export function ProjectCards({ projects }: { projects: Project[] }) {
                     to={`/projects/${project.slug}`}
                     className="group/link after:absolute after:inset-0"
                   >
-                    <HyperText>{project.title}</HyperText>
+                    <span className="relative z-10">
+                      <HyperText>{project.title}</HyperText>
+                    </span>
                   </Link>
                 </h3>
                 <p className="mt-3 max-w-lg text-mist">{project.short_description}</p>

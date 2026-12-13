@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react"
+import { useCallback } from "react"
 import { Link, useParams } from "react-router"
 import { NotFoundPage } from "@/app/NotFoundPage"
 import { Tags } from "@/components/sections/Tags"
@@ -6,15 +6,14 @@ import { LoadError, Loading } from "@/components/ui/Status"
 import { buttonClass, containerClass } from "@/components/ui/styles"
 import { api, ApiError, type Project } from "@/lib/api"
 import { useResource } from "@/lib/useResource"
+import { useTitle } from "@/lib/useTitle"
 import { cn } from "@/lib/utils"
 
 function Details({ project }: { project: Project }) {
-  useEffect(() => {
-    document.title = project.title
-  }, [project.title])
+  useTitle(project.title)
 
   return (
-    <article className="max-w-2xl">
+    <article className="max-w-xl">
       <h1>{project.title}</h1>
       <p className="mt-6 text-xl font-bold">{project.short_description}</p>
       {project.image && (

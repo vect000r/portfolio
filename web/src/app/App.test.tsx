@@ -183,3 +183,31 @@ it("shows a not found page for unknown addresses", () => {
 
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Page not found")
 })
+
+it("lifts card titles above the card link so hovering them reaches the scramble", async () => {
+  serve()
+  open()
+
+  const link = await screen.findByRole("link", { name: "Demo Board" })
+  expect(link.firstElementChild?.classList).toContain("z-10")
+})
+
+it("keeps the tab title on the page being read", async () => {
+  serve()
+  open("/projects/demo-board")
+
+  await screen.findByRole("link", { name: "Ada Example" })
+  await screen.findByRole("heading", { level: 1, name: "Demo Board" })
+  expect(document.title).toBe("Demo Board")
+
+  fireEvent.click(screen.getByRole("link", { name: "All projects" }))
+
+  await vi.waitFor(() => expect(document.title).toBe("Ada Example"))
+})
+
+it("names the tab after a missing page", () => {
+  serve()
+  open("/nope")
+
+  expect(document.title).toBe("Page not found")
+})

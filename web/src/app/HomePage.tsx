@@ -10,9 +10,11 @@ import { ResourceView } from "@/components/sections/ResourceView"
 import { SkillWiring } from "@/components/sections/SkillWiring"
 import { api } from "@/lib/api"
 import { useResource } from "@/lib/useResource"
+import { useTitle } from "@/lib/useTitle"
 
 export function HomePage() {
   const site = useSite()
+  useTitle(site.status === "ready" ? site.data.site_title || "Home" : "")
   const projects = useResource(api.projects)
   const skills = useResource(api.skills)
   const experience = useResource(api.experience)
