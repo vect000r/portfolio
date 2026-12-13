@@ -6,6 +6,7 @@ import { Login } from "@/app/admin/Login"
 import { PostRoute } from "@/app/admin/PostEditor"
 import { ResourcePage } from "@/app/admin/ResourcePage"
 import { SitePage } from "@/app/admin/SitePage"
+import { StatsPage } from "@/app/admin/StatsPage"
 import { resources } from "@/components/admin/resources"
 import { secondaryButton } from "@/components/admin/styles"
 import { Loading } from "@/components/ui/Status"
@@ -76,6 +77,7 @@ export function AdminApp() {
             <Route path="blog/new" element={<PostRoute />} />
             <Route path="blog/:id" element={<PostRoute />} />
             <Route path="site" element={<SitePage />} />
+            <Route path="stats" element={<StatsPage />} />
             <Route path="*" element={<p>There is no admin page at this address.</p>} />
           </Route>
         </Routes>

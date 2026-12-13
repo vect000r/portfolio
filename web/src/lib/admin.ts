@@ -30,6 +30,14 @@ export type Post = PostListed & {
 
 export type PostWrite = Pick<Post, "title" | "slug" | "summary" | "body_md" | "cover_media_id" | "status" | "publish_at" | "tags">
 
+export type Stats = {
+  start: string
+  end: string
+  days: { day: string; views: number }[]
+  paths: { path: string; views: number }[]
+  referrers: { host: string; views: number }[]
+}
+
 async function call<T>(path: string, options?: Parameters<typeof request>[1]) {
   try {
     return await request<T>(`/api/admin${path}`, options)
@@ -62,6 +70,12 @@ export const adminApi = {
   blogTags: () => call<{ name: string; slug: string }[]>("/blog/tags"),
   preview: (body_md: string, signal: AbortSignal) =>
     call<{ body_html: string }>("/blog/preview", { method: "POST", body: { body_md }, signal }),
+  stats: (from: string, to: string) => {
+    const query = new URLSearchParams()
+    if (from) query.set("from", from)
+    if (to) query.set("to", to)
+    return call<Stats>(`/stats?${query}`)
+  },
   upload: (file: File, alt: string) =>
     call<StoredImage>(`/media?alt=${encodeURIComponent(alt)}`, { method: "POST", body: file }),
 }

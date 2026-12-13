@@ -219,3 +219,28 @@ it("signs out", async () => {
 
   expect(await screen.findByRole("heading", { name: "Sign in" })).toBeDefined()
 })
+
+const stats = {
+  start: "2030-03-16",
+  end: "2030-03-17",
+  days: [
+    { day: "2030-03-16", views: 0 },
+    { day: "2030-03-17", views: 4 },
+  ],
+  paths: [{ path: "/projects/demo", views: 4 }],
+  referrers: [],
+}
+
+it("shows views per day, top pages and referrers for a range", async () => {
+  answer("GET /api/admin/stats", [200, stats])
+  open("/admin/stats")
+
+  expect(await screen.findByRole("img", { name: /4 in total/ })).toBeDefined()
+  expect(screen.getByRole("cell", { name: "/projects/demo" })).toBeDefined()
+  expect(screen.getByRole("cell", { name: "Nothing in this period." })).toBeDefined()
+  expect((screen.getByLabelText("From") as HTMLInputElement).value).toBe("2030-03-16")
+  type("From", "2030-03-01")
+  press("Show")
+
+  await waitFor(() => expect(sent("GET").at(-1)?.path).toBe("/api/admin/stats?from=2030-03-01&to=2030-03-17"))
+})

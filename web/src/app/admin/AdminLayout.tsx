@@ -13,6 +13,7 @@ const links = [
   })),
   { to: "/admin/blog", label: "Blog" },
   { to: "/admin/site", label: "Site" },
+  { to: "/admin/stats", label: "Stats" },
 ]
 
 export function AdminLayout({ onSignedOut }: { onSignedOut: () => void }) {
