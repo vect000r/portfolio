@@ -12,6 +12,7 @@ from portfolio.models import Post, SiteSettings
 from portfolio.schemas.blog import Page, PostPage, PostRead, PostSummary, TagCount, TagRead
 
 PAGE_SIZE = 10
+WORDS_PER_MINUTE = 200
 
 router = APIRouter(prefix="/api/blog")
 feed = APIRouter()
@@ -32,6 +33,7 @@ def _values(post: Post) -> dict:
         "publish_at": post.publish_at,
         "cover": image_read(post.cover),
         "tags": [TagRead(name=tag.name, slug=tag.slug) for tag in post.tags],
+        "reading_minutes": max(1, math.ceil(len(post.body_md.split()) / WORDS_PER_MINUTE)),
     }
 
 
