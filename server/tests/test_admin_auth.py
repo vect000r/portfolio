@@ -275,6 +275,7 @@ def test_missing_keys_turn_the_admin_off(client):
         ("/api/admin/login", '{"username": "\\udfff", "password": "x"}'),
         ("/api/admin/login/code", '{"code": "\\ud800"}'),
         ("/api/admin/login", "not json"),
+        ("/api/admin/login", '{"username": 1e999999, "password": "x"}'),
     ],
 )
 @pytest.mark.parametrize("content_type", ["application/json", "text/plain"])

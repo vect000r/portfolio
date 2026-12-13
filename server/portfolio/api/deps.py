@@ -18,8 +18,6 @@ async def reject_broken_text(request: Request) -> None:
     if not await request.body():
         return
     try:
-        json.dumps(await request.json(), ensure_ascii=False).encode()
-    except UnicodeEncodeError as error:
-        raise HTTPException(status_code=422, detail="The text has invalid characters") from error
+        json.dumps(await request.json(), ensure_ascii=False, allow_nan=False).encode()
     except (ValueError, RecursionError) as error:
-        raise HTTPException(status_code=422, detail="The body is not valid JSON") from error
+        raise HTTPException(status_code=422, detail="The text could not be read") from error

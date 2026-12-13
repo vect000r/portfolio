@@ -5,7 +5,7 @@ from xml.etree import ElementTree
 from portfolio.models import Post
 
 FEED_SIZE = 20
-NOT_XML = re.compile("[^\t\n\r\x20-퟿-�\U00010000-\U0010ffff]")
+NOT_XML = re.compile(r"[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
 
 def build(posts: list[Post], origin: str, title: str, description: str) -> bytes:
