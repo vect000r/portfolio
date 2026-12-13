@@ -5,10 +5,12 @@ import { NotFoundPage } from "@/app/NotFoundPage"
 import { ProjectPage } from "@/app/ProjectPage"
 import { Layout } from "@/components/layout/Layout"
 import { Loading } from "@/components/ui/Status"
+import { useHitBeacon } from "@/lib/useHitBeacon"
 
 const AdminApp = lazy(() => import("@/app/admin/AdminApp").then((module) => ({ default: module.AdminApp })))
 
 export function App() {
+  useHitBeacon()
   return (
     <Routes>
       <Route
