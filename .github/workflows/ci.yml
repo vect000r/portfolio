@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [portfolio_rework, main]
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv lock --check
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t portfolio .
+      - run: docker run -d --name portfolio -p 8080:8080 portfolio
+      - run: curl --fail --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/api/health
+      - run: curl --fail http://127.0.0.1:8080/ | grep -q 'id="root"'
+      - if: failure()
+        run: docker logs portfolio
