@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from portfolio import cli
 from portfolio.blog import tags as blog_tags
 from portfolio.db import make_engine
+from portfolio.media.cards import ascii_card
 from portfolio.media.images import store_image
 from portfolio.models import (
     Education,
@@ -19,7 +20,6 @@ from portfolio.models import (
     Tag,
 )
 from portfolio.seed import demo
-from portfolio.seed.images import demo_card
 from portfolio.startup import prepare_database
 
 
@@ -112,7 +112,7 @@ def test_purge_removes_demo_content_and_its_files(db, settings):
 
 
 def test_purge_leaves_the_owners_content_alone(db, settings):
-    own = store_image(db, settings.media_dir, demo_card("own"), "My photo")
+    own = store_image(db, settings.media_dir, ascii_card("own", "own"), "My photo")
     db.add(Skill(name="Go"))
     db.commit()
     demo.seed(db, settings)

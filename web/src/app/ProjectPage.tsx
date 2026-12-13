@@ -1,6 +1,7 @@
 import { useCallback } from "react"
 import { Link, useParams } from "react-router"
 import { NotFoundPage } from "@/app/NotFoundPage"
+import { PageMeta } from "@/components/layout/PageMeta"
 import { Tags } from "@/components/sections/Tags"
 import { LoadError, Loading } from "@/components/ui/Status"
 import { buttonClass, containerClass } from "@/components/ui/styles"
@@ -14,6 +15,12 @@ function Details({ project }: { project: Project }) {
 
   return (
     <article className="max-w-xl">
+      <PageMeta
+        title={project.title}
+        description={project.short_description}
+        path={`/projects/${project.slug}`}
+        image={project.image?.url ?? "/og.png"}
+      />
       <h1>{project.title}</h1>
       <p className="mt-6 text-xl font-bold">{project.short_description}</p>
       {project.image && (

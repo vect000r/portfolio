@@ -6,6 +6,8 @@ import { BrowserRouter } from "react-router"
 import { App } from "@/app/App"
 import "@/styles/index.css"
 
+document.querySelectorAll("[data-server-meta]").forEach((tag) => tag.remove())
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>

@@ -15,6 +15,8 @@ from portfolio.auth import throttle
 from portfolio.auth.headers import mark_admin_responses_private
 from portfolio.db import make_engine
 from portfolio.media import routes as media_files
+from portfolio.security import add_security_headers
+from portfolio.seo import routes as seo
 from portfolio.settings import Settings
 from portfolio.spa import mount_spa
 from portfolio.startup import prepare_database
@@ -60,6 +62,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(stats.router)
     app.include_router(hits.router)
     app.include_router(media_files.router)
+    app.include_router(seo.router)
     mark_admin_responses_private(app)
+    add_security_headers(app)
     mount_spa(app, settings.web_dist)
     return app

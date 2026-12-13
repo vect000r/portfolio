@@ -60,7 +60,12 @@ export function BlogPage() {
 
   return (
     <div className={cn(containerClass, "py-20")}>
-      <PageMeta title={title} description={site.status === "ready" ? site.data.hero_lede : ""} path="/blog" />
+      <PageMeta
+        title={title}
+        description={site.status === "ready" ? site.data.hero_lede : ""}
+        path="/blog"
+        image="/og.png"
+      />
       <h1>Writing</h1>
       <p className="mt-4">
         <a href="/blog/rss.xml" className="text-orchid underline">

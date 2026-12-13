@@ -7,6 +7,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from portfolio.blog import tags as blog_tags
+from portfolio.media.cards import ascii_card
 from portfolio.media.images import store_image
 from portfolio.models import (
     Education,
@@ -21,7 +22,6 @@ from portfolio.models import (
 )
 from portfolio.schemas.admin import EducationWrite, ExperienceWrite, ProjectWrite, SkillWrite
 from portfolio.schemas.blog import PostWrite
-from portfolio.seed.images import demo_card
 from portfolio.settings import Settings
 
 SEED_FILE = Path(__file__).with_name("demo.json")
@@ -85,7 +85,7 @@ def _unused(db: Session, column, items: list[dict], key: str) -> list[dict]:
 
 
 def _image(db: Session, media_dir: Path, title: str) -> int:
-    return store_image(db, media_dir, demo_card(title), f"{ALT_PREFIX}{title}").id
+    return store_image(db, media_dir, ascii_card(title, "DEMO"), f"{ALT_PREFIX}{title}").id
 
 
 def _next_order(db: Session, model) -> int:
