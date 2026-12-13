@@ -337,3 +337,11 @@ def test_admin_blog_writes_need_csrf_and_origin(signed, method, path, body):
     url = f"/api/admin/blog/{path}"
     for headers in [{"Origin": ORIGIN}, signed.write_headers() | {"Origin": "https://evil.test"}]:
         assert signed.client.request(method, url, json=body, headers=headers).status_code == 403
+
+
+@pytest.mark.parametrize(("words", "minutes"), [(0, 1), (200, 1), (201, 2), (1000, 5)])
+def test_reading_time_comes_from_the_word_count(signed, words, minutes):
+    publish(signed, body_md="word " * words)
+
+    assert listed(signed)["items"][0]["reading_minutes"] == minutes
+    assert signed.client.get("/api/blog/posts/demo-post").json()["reading_minutes"] == minutes

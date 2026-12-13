@@ -1,5 +1,5 @@
 import { vi } from "vitest"
-import type { Education, Experience, Project, Site, Skill } from "@/lib/api"
+import type { Education, Experience, Post, Project, Site, Skill, TagCount } from "@/lib/api"
 
 export const site: Site = {
   site_title: "Ada Example",
@@ -55,6 +55,19 @@ export const education: Education[] = [
   },
 ]
 
+export const post: Post = {
+  slug: "first-post",
+  title: "Demo post",
+  summary: "What the demo post is about.",
+  publish_at: "2026-03-05T10:00:00Z",
+  cover: null,
+  tags: [{ name: "Python", slug: "python" }],
+  reading_minutes: 3,
+  body_html: "<h2>Part one</h2><p>Body text.</p>",
+}
+
+export const tags: TagCount[] = [{ name: "Python", slug: "python", posts: 1 }]
+
 export const content: Record<string, unknown> = {
   "/api/site": site,
   "/api/projects": projects,
@@ -62,6 +75,9 @@ export const content: Record<string, unknown> = {
   "/api/skills": skills,
   "/api/experience": experience,
   "/api/education": education,
+  "/api/blog/posts": { items: [post], page: 1, pages: 1, total: 1 },
+  "/api/blog/posts/first-post": post,
+  "/api/blog/tags": tags,
 }
 
 export function serve(responses: Record<string, unknown> = content) {
