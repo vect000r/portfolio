@@ -1,11 +1,15 @@
-import { useEffect, useRef } from "react"
+import { Fragment, useEffect, useRef } from "react"
 import { pressure } from "@/lib/field"
+import { TITLE_LINE } from "@/lib/titleLines"
 import { useReducedMotion } from "@/lib/useReducedMotion"
+import { cn } from "@/lib/utils"
 
 const REST = 450
 const PEAK = 900
 
-export function PressureName({ text, className }: { text: string; className?: string }) {
+type Props = { text: string; lines?: string[]; className?: string }
+
+export function PressureName({ text, lines = text.split(" "), className }: Props) {
   const ref = useRef<HTMLHeadingElement>(null)
   const still = useReducedMotion()
 
@@ -30,14 +34,24 @@ export function PressureName({ text, className }: { text: string; className?: st
 
   return (
     <h1 ref={ref} className={className} aria-label={text}>
-      {text.split(" ").map((word, position) => (
-        <span key={position} aria-hidden="true" className="block whitespace-nowrap">
-          {Array.from(word).map((letter, index) => (
-            <span key={index} data-letter className="transition-[font-weight] duration-150">
-              {letter}
-            </span>
-          ))}
-        </span>
+      {lines.map((line, position) => (
+        <Fragment key={position}>
+          {position > 0 && " "}
+          <span
+            aria-hidden="true"
+            className={cn("block", line.length > TITLE_LINE ? "[overflow-wrap:anywhere]" : "whitespace-nowrap")}
+          >
+            {Array.from(line, (letter, index) =>
+              letter === " " ? (
+                " "
+              ) : (
+                <span key={index} data-letter className="transition-[font-weight] duration-150">
+                  {letter}
+                </span>
+              ),
+            )}
+          </span>
+        </Fragment>
       ))}
     </h1>
   )

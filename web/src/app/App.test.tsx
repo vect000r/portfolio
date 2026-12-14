@@ -212,3 +212,24 @@ it("names the tab after a missing page", () => {
 
   expect(document.title).toBe("Page not found")
 })
+
+it("offers other projects below the one being read", async () => {
+  serve()
+  open("/projects/demo-board")
+
+  expect((await screen.findByRole("link", { name: "Demo Tide" })).getAttribute("href")).toBe("/projects/demo-tide")
+  expect(screen.getByRole("heading", { level: 2, name: "More projects" })).toBeDefined()
+  expect(screen.queryByRole("link", { name: "Demo Board" })).toBeNull()
+})
+
+it("opens every inner page with the ASCII field and a title that answers the pointer", async () => {
+  serve()
+  for (const path of ["/projects/demo-board", "/blog", "/blog/first-post", "/nope"]) {
+    const view = open(path)
+    const title = await screen.findByRole("heading", { level: 1 })
+
+    expect(view.container.querySelector("main canvas")).not.toBeNull()
+    expect(title.querySelectorAll("[data-letter]").length).toBeGreaterThan(0)
+    view.unmount()
+  }
+})

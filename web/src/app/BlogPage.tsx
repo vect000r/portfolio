@@ -2,6 +2,7 @@ import { useCallback } from "react"
 import { Link, useSearchParams } from "react-router"
 import { PostRows } from "@/components/blog/PostRows"
 import { TagFilter } from "@/components/blog/TagFilter"
+import { PageHero } from "@/components/layout/PageHero"
 import { PageMeta } from "@/components/layout/PageMeta"
 import { useSite } from "@/components/layout/useSite"
 import { LoadError, Loading } from "@/components/ui/Status"
@@ -59,29 +60,30 @@ export function BlogPage() {
   useTitle(title)
 
   return (
-    <div className={cn(containerClass, "py-20")}>
+    <>
       <PageMeta
         title={title}
         description={site.status === "ready" ? site.data.hero_lede : ""}
         path="/blog"
         image="/og.png"
       />
-      <h1>Writing</h1>
-      <p className="mt-4">
-        <a href="/blog/rss.xml" className="text-orchid underline">
-          RSS feed
-        </a>
-      </p>
-      {tags.status === "ready" && tags.data.length > 0 && (
-        <div className="mt-8">
-          <TagFilter tags={tags.data} chosen={tag} />
-        </div>
-      )}
-      <div className="mt-10">
+      <PageHero title="Writing">
+        <p className="mt-6">
+          <a href="/blog/rss.xml" className="text-orchid underline">
+            RSS feed
+          </a>
+        </p>
+        {tags.status === "ready" && tags.data.length > 0 && (
+          <div className="mt-8 [text-shadow:none]">
+            <TagFilter tags={tags.data} chosen={tag} />
+          </div>
+        )}
+      </PageHero>
+      <div className={cn(containerClass, "py-12 sm:py-16")}>
         {posts.status === "loading" && <Loading />}
         {posts.status === "error" && <LoadError />}
         {posts.status === "ready" && <Posts found={posts.data} tag={tag} />}
       </div>
-    </div>
+    </>
   )
 }

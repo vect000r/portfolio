@@ -13,9 +13,9 @@ const links = [
 
 const linkClass = "group/link inline-block py-1"
 
-export function SiteHeader({ title, overlay }: { title: string; overlay: boolean }) {
+export function SiteHeader({ title }: { title: string }) {
   return (
-    <header className={cn(overlay && "absolute inset-x-0 top-0 z-10")}>
+    <header className="absolute inset-x-0 top-0 z-10">
       <nav
         aria-label="Main"
         className={cn(containerClass, "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4")}

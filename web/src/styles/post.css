@@ -11,8 +11,13 @@
 
     h1,
     h2 {
-      font-size: 1.75rem;
-      font-stretch: 100%;
+      font-size: 2rem;
+      font-stretch: 125%;
+    }
+
+    > * + h1,
+    > * + h2 {
+      margin-top: 2em;
     }
 
     h3 {
