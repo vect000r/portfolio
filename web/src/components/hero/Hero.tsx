@@ -1,7 +1,7 @@
 import { AsciiField } from "@/components/hero/AsciiField"
 import { PressureName } from "@/components/hero/PressureName"
 import { LoadError, Loading } from "@/components/ui/Status"
-import { buttonClass, containerClass } from "@/components/ui/styles"
+import { buttonClass, containerClass, haloClass } from "@/components/ui/styles"
 import type { Image, Site } from "@/lib/api"
 import { portraitDensity } from "@/lib/field"
 import type { Resource } from "@/lib/useResource"
@@ -30,7 +30,7 @@ function Portrait({ photo }: { photo: Image | null }) {
 
 function Introduction({ site }: { site: Site }) {
   return (
-    <div className="pointer-events-none [text-shadow:0_0_18px_var(--color-background),0_0_6px_var(--color-background)]">
+    <div className={cn("pointer-events-none", haloClass)}>
       {site.site_title ? (
         <PressureName
           text={site.site_title}

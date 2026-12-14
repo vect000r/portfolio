@@ -93,3 +93,13 @@ it("says when the home page has no posts yet", async () => {
   expect(await screen.findByText("No posts yet.")).toBeDefined()
   expect(screen.queryByRole("link", { name: "All posts" })).toBeNull()
 })
+
+it("offers other posts below the one being read", async () => {
+  const other = { ...post, slug: "second-post", title: "Second demo" }
+  serve({ ...content, "/api/blog/posts": { items: [post, other], page: 1, pages: 1, total: 2 } })
+  open("/blog/first-post")
+
+  expect((await screen.findByRole("link", { name: "Second demo" })).getAttribute("href")).toBe("/blog/second-post")
+  expect(screen.getByRole("heading", { level: 2, name: "More writing" })).toBeDefined()
+  expect(screen.queryByRole("link", { name: "Demo post" })).toBeNull()
+})
