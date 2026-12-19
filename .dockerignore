@@ -4,6 +4,7 @@
 !server/alembic.ini
 !server/alembic
 !server/portfolio
+!docker/portfolio
 !web
 web/node_modules
 web/dist

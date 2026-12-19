@@ -18,6 +18,8 @@ COPY server/portfolio ./portfolio
 RUN uv sync --frozen --no-dev
 COPY --from=web /web/dist /app/web/dist
 RUN mkdir /data && chown app:app /data
+COPY docker/portfolio /usr/local/bin/portfolio
+RUN chmod 755 /usr/local/bin/portfolio
 ENV PATH=/app/server/.venv/bin:$PATH
 EXPOSE 8080
 ENTRYPOINT ["/bin/sh", "-c", "chown -R app:app \"$PORTFOLIO_DATA_DIR\" && exec setpriv --reuid=app --regid=app --init-groups \"$@\"", "--"]
