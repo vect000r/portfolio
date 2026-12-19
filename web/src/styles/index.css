@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "./post.css";
+
+@theme {
+  --color-*: initial;
+  --color-background: #000000;
+  --color-plum: #160a29;
+  --color-grape: #4b1d8f;
+  --color-border: #3a2163;
+  --color-orchid: #b794ff;
+  --color-mist: #cfc6df;
+  --color-paper: #ffffff;
+  --font-display: "Anybody Variable", sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-background);
+    color: var(--color-paper);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 1rem;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.05;
+  }
+
+  h1,
+  h2 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    font-weight: 800;
+  }
+
+  h2 {
+    font-stretch: 125%;
+  }
+
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  a {
+    text-underline-offset: 0.25em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-orchid);
+    outline-offset: 4px;
+  }
+
+  [data-surface="grape"] :focus-visible {
+    outline-color: var(--color-paper);
+  }
+
+  ::selection {
+    background: var(--color-orchid);
+    color: var(--color-background);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

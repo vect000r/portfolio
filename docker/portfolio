@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd /app/server
+if [ "$(id -u)" = "0" ]; then
+  exec setpriv --reuid=app --regid=app --init-groups /app/server/.venv/bin/python -m portfolio "$@"
+fi
+exec /app/server/.venv/bin/python -m portfolio "$@"
