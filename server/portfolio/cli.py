@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m portfolio")
+    parser = argparse.ArgumentParser(prog="portfolio")
     groups = parser.add_subparsers(dest="group", required=True)
     for group, help_text in (("admin", "manage the admin account"), ("seed", "demo content")):
         command = groups.add_parser(group, help=help_text)
@@ -52,7 +52,7 @@ def _new_password() -> str:
 def _create(db: Session, _settings: Settings) -> None:
     username = input("Username: ").strip()
     accounts.create_admin(db, username, _new_password())
-    print("Admin created. Next: python -m portfolio admin totp-enrol")
+    print("Admin created. Next: portfolio admin totp-enrol")
 
 
 def _reset_password(db: Session, _settings: Settings) -> None:
@@ -70,7 +70,7 @@ def _enrol(db: Session, settings: Settings) -> None:
 
 def _reset_totp(db: Session, _settings: Settings) -> None:
     accounts.reset_totp(db)
-    print("Two-factor removed. Next: python -m portfolio admin totp-enrol")
+    print("Two-factor removed. Next: portfolio admin totp-enrol")
 
 
 def _unlock(db: Session, _settings: Settings) -> None:
@@ -80,7 +80,7 @@ def _unlock(db: Session, _settings: Settings) -> None:
 
 def _seed_demo(db: Session, settings: Settings) -> None:
     if demo.seed(db, settings):
-        print("Demo content added. Remove it later with: python -m portfolio seed purge-demo")
+        print("Demo content added. Remove it later with: portfolio seed purge-demo")
     else:
         print("Demo content is already there; nothing added.")
 

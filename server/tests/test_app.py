@@ -130,3 +130,18 @@ def test_fly_config_trusts_the_proxy_address_header():
     config = tomllib.loads((Path(__file__).parents[2] / "fly.toml").read_text())
 
     assert config["env"]["PORTFOLIO_TRUST_FLY_HEADERS"] == "true"
+
+
+ROOT = Path(__file__).parents[2]
+
+
+def test_the_image_ships_a_cli_wrapper_that_drops_root():
+    wrapper = (ROOT / "docker" / "portfolio").read_text()
+    dockerfile = (ROOT / "Dockerfile").read_text()
+    dockerignore = (ROOT / ".dockerignore").read_text().split()
+
+    assert "/app/server/.venv/bin/python -m portfolio" in wrapper
+    assert "setpriv --reuid=app" in wrapper
+    assert "COPY docker/portfolio /usr/local/bin/portfolio" in dockerfile
+    assert "!docker/portfolio" in dockerignore
+    assert (ROOT / "docker" / "portfolio").stat().st_mode & 0o111

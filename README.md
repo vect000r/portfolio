@@ -34,12 +34,12 @@ cd web && npm run lint && npm test && npm run build
 
 ## Set up the site
 
-Start the app once so the database exists, then run these with the same settings as the server. Locally, prefix them with `uv run` inside `server`. On Fly, open a shell with `fly ssh console`.
+Start the app once so the database exists, then run these with the same settings as the server. Locally, run them as `uv run python -m portfolio ...` inside `server`. On Fly, open a shell with `fly ssh console`; the `portfolio` command there already runs as the app user with the right Python.
 
 ```sh
-python -m portfolio admin create
-python -m portfolio admin totp-enrol
-python -m portfolio seed demo
+portfolio admin create
+portfolio admin totp-enrol
+portfolio seed demo
 ```
 
 `seed demo` fills an empty site with clearly marked demo content. `seed purge-demo` removes whatever you have not edited.
