@@ -60,6 +60,7 @@ class ProjectRead(Read):
     slug: str
     short_description: str
     description: str
+    description_html: str
     image: ImageRead | None
     live_url: str | None
     github_url: str | None

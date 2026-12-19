@@ -98,6 +98,14 @@ it("adds a project with tidy values and the CSRF token", async () => {
   })
 })
 
+it("tells the project editor that the description is Markdown", async () => {
+  open("/admin")
+
+  fireEvent.click(await screen.findByRole("button", { name: "Add project" }))
+
+  expect(await screen.findByText(/Written in Markdown/)).toBeDefined()
+})
+
 it("shows the server's problems next to their fields", async () => {
   answer("POST /api/admin/skills", [
     422,

@@ -142,6 +142,15 @@ it("shows one project with its links", async () => {
   expect(screen.getByRole("link", { name: "All projects" }).getAttribute("href")).toBe("/#projects")
 })
 
+it("renders the project description as formatted text", async () => {
+  serve()
+  open("/projects/demo-board")
+
+  const heading = await screen.findByRole("heading", { level: 2, name: "About the project" })
+  const body = heading.closest("section")?.querySelector(".post-body")
+  expect(body?.textContent).toContain("First line.")
+})
+
 it("shows not found for a missing project", async () => {
   serve()
   open("/projects/nope")

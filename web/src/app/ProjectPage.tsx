@@ -59,7 +59,7 @@ function Details({ project }: { project: Project }) {
             )}
           </div>
         </PageHero>
-        {(project.image || project.description) && (
+        {(project.image || project.description_html) && (
           <Section title="About the project">
             {project.image && (
               <img
@@ -70,10 +70,8 @@ function Details({ project }: { project: Project }) {
                 className="h-auto w-full max-w-4xl rounded-3xl border border-border"
               />
             )}
-            {project.description && (
-              <p className="mt-10 max-w-xl text-lg leading-[1.7] whitespace-pre-line first:mt-0">
-                {project.description}
-              </p>
+            {project.description_html && (
+              <div className="post-body mt-10 first:mt-0" dangerouslySetInnerHTML={{ __html: project.description_html }} />
             )}
           </Section>
         )}
