@@ -115,6 +115,7 @@ def test_bad_bodies_are_refused(admin, body, status):
 
 
 def test_each_address_is_limited_per_minute(admin):
+    admin.client.app.state.settings.trust_fly_headers = True
     for _ in range(collect.HITS_PER_MINUTE):
         assert hit(admin).status_code == 204
 
@@ -122,6 +123,21 @@ def test_each_address_is_limited_per_minute(admin):
     assert hit(admin, address="203.0.113.10").status_code == 204
     admin.clock.advance(60)
     assert hit(admin).status_code == 204
+
+
+def test_a_spoofed_address_header_does_not_dodge_the_limit(admin):
+    for number in range(collect.HITS_PER_MINUTE):
+        assert hit(admin, address=f"203.0.113.{number}").status_code == 204
+
+    assert hit(admin, address="198.51.100.77").status_code == 429
+
+
+def test_the_fly_address_header_is_used_when_trusted(admin):
+    admin.client.app.state.settings.trust_fly_headers = True
+    for _ in range(collect.HITS_PER_MINUTE):
+        assert hit(admin).status_code == 204
+
+    assert hit(admin, address="198.51.100.77").status_code == 204
 
 
 def test_no_address_reaches_the_database(admin, keyed_settings):

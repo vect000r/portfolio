@@ -6,6 +6,7 @@ primary_region = "fra"
 [env]
 PORTFOLIO_DATA_DIR = "/data"
 PORTFOLIO_PUBLIC_ORIGIN = "https://vect000r.fly.dev"
+PORTFOLIO_TRUST_FLY_HEADERS = "true"
 
 [[mounts]]
 source = "data"

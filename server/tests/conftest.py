@@ -63,7 +63,7 @@ def settings(tmp_path):
     (dist / "index.html").write_text("<main>spa</main>")
     (dist / "assets" / "app.js").write_text("console.log(1)")
     (tmp_path / "secret.txt").write_text("secret")
-    return Settings(data_dir=tmp_path / "data", web_dist=dist)
+    return Settings(data_dir=tmp_path / "data", web_dist=dist, public_origin=ORIGIN)
 
 
 @pytest.fixture

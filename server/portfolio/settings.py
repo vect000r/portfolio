@@ -1,6 +1,7 @@
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -14,7 +15,18 @@ class Settings(BaseSettings):
     contact_email: str = "contact@example.invalid"
     secret_key: SecretStr | None = None
     totp_key: SecretStr | None = None
-    public_origin: str | None = None
+    public_origin: str = "http://localhost:8000"
+    trust_fly_headers: bool = False
+
+    @field_validator("public_origin")
+    @classmethod
+    def _valid_origin(cls, value: str) -> str:
+        parts = urlsplit(value.strip())
+        if parts.scheme not in ("http", "https") or not parts.hostname:
+            raise ValueError("public_origin must be an http(s) origin such as https://example.com")
+        if parts.path not in ("", "/") or parts.query or parts.fragment or parts.username:
+            raise ValueError("public_origin must not contain a path, query or credentials")
+        return f"{parts.scheme}://{parts.netloc}"
 
     @property
     def database_path(self) -> Path:

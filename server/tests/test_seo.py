@@ -43,6 +43,17 @@ def test_every_response_carries_the_security_headers(site, path):
         assert response.headers[name] == value
 
 
+def test_transport_security_covers_subdomains(site):
+    assert "includeSubDomains" in site.get("/").headers["Strict-Transport-Security"]
+
+
+def test_a_forged_host_header_never_reaches_public_urls(site):
+    for path in ("/robots.txt", "/sitemap.xml", "/blog/rss.xml"):
+        response = site.get(path, headers={"Host": "evil.example"})
+
+        assert "evil.example" not in response.text
+
+
 def test_the_policy_blocks_framing_and_inline_code():
     policy = HEADERS["Content-Security-Policy"]
 

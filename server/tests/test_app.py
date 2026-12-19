@@ -124,3 +124,9 @@ def test_fly_config_sets_the_public_address():
     config = tomllib.loads((Path(__file__).parents[2] / "fly.toml").read_text())
 
     assert config["env"]["PORTFOLIO_PUBLIC_ORIGIN"] == f"https://{config['app']}.fly.dev"
+
+
+def test_fly_config_trusts_the_proxy_address_header():
+    config = tomllib.loads((Path(__file__).parents[2] / "fly.toml").read_text())
+
+    assert config["env"]["PORTFOLIO_TRUST_FLY_HEADERS"] == "true"
