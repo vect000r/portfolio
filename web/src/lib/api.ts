@@ -17,6 +17,7 @@ export type Project = {
   slug: string
   short_description: string
   description: string
+  description_html: string
   image: Image | null
   live_url: string | null
   github_url: string | null

@@ -18,6 +18,7 @@ export const project: Project = {
   slug: "demo-board",
   short_description: "An example dashboard.",
   description: "First line.\nSecond line.",
+  description_html: "<p>First line.\nSecond line.</p>",
   image: null,
   live_url: "https://example.com",
   github_url: null,

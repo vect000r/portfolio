@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from portfolio.api.deps import SessionDep, reject_broken_text
 from portfolio.api.images import image_read
 from portfolio.auth.deps import require_session, require_write
+from portfolio.blog import markdown
 from portfolio.models import (
     Education,
     Experience,
@@ -47,6 +48,7 @@ def _fields(row, schema: type) -> dict:
 def _project(project: Project) -> ProjectAdmin:
     values = _fields(project, ProjectAdmin)
     values |= {
+        "description_html": markdown.render(project.description),
         "image": image_read(project.image),
         "live_url": project.live_url or None,
         "github_url": project.github_url or None,
