@@ -35,7 +35,10 @@ export const resources: Resource[] = [
         hint: "Lower-case letters, numbers and hyphens. Used in the page address.",
       },
       { name: "short_description", label: "Summary", required: true, maxLength: 300 },
-      description,
+      {
+        ...description,
+        hint: "Written in Markdown: headings, lists, bold, code blocks, links and images from /media/.",
+      },
       { name: "live_url", label: "Live site link", kind: "url", hint: "A project needs this or a GitHub link." },
       { name: "github_url", label: "GitHub link", kind: "url" },
       { name: "tags", label: "Tags", kind: "tags", hint: "Separate with commas. Match skill names to link them." },

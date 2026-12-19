@@ -132,6 +132,28 @@ def test_project_detail_and_missing_project(api):
     assert api.get("/api/projects/nope").status_code == 404
 
 
+def test_project_description_is_rendered_as_safe_markdown(api):
+    source = (
+        "## Why\n\n- one\n- **two**\n\n```\ncode\n```\n\n"
+        "![shot](/media/a.webp)\n![bad](https://evil.example/x.png)\n\n"
+        "<script>alert(1)</script>\n\n[x](javascript:alert(1))"
+    )
+    add(api, project(description=source))
+
+    detail = api.get("/api/projects/demo-board").json()
+    html = detail["description_html"]
+
+    assert detail["description"] == source
+    assert "<h2>Why</h2>" in html
+    assert "<li><strong>two</strong></li>" in html
+    assert "<pre><code>code" in html
+    assert '<img src="/media/a.webp" alt="shot">' in html
+    assert "evil.example" not in html
+    assert "<script" not in html
+    assert 'href="javascript' not in html
+    assert api.get("/api/projects").json()[0]["description_html"] == html
+
+
 def test_project_without_a_link_is_rejected_by_the_database(api):
     with pytest.raises(IntegrityError):
         add(api, project(github_url=""))

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from portfolio.api.deps import SessionDep
 from portfolio.api.images import image_read
+from portfolio.blog import markdown
 from portfolio.models import Education, Experience, Project, SiteSettings, Skill
 from portfolio.schemas.content import (
     EducationRead,
@@ -32,6 +33,7 @@ def _project(project: Project) -> ProjectRead:
         slug=project.slug,
         short_description=project.short_description,
         description=project.description,
+        description_html=markdown.render(project.description),
         image=image_read(project.image),
         live_url=project.live_url or None,
         github_url=project.github_url or None,
