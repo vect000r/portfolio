@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 from conftest import ORIGIN, PASSWORD
 from sqlalchemy import select
@@ -205,8 +207,12 @@ def test_wrong_codes_count_towards_the_lockout(admin):
     assert admin.password().status_code == 429
 
 
-def test_ten_failures_from_many_addresses_lock_the_account(admin):
-    for number in range(10):
+def trust_fly(admin):
+    admin.client.app.state.settings.trust_fly_headers = True
+
+
+def test_a_spoofed_address_header_is_ignored_by_default(admin):
+    for number in range(5):
         headers = {"Origin": ORIGIN, "Fly-Client-IP": f"192.0.2.{number}"}
         assert admin.password("wrong password!", headers=headers).status_code == 401
 
@@ -215,7 +221,46 @@ def test_ten_failures_from_many_addresses_lock_the_account(admin):
     assert admin.password(headers=headers).status_code == 429
 
 
+def test_the_fly_address_header_is_used_when_trusted(admin):
+    trust_fly(admin)
+    for _ in range(5):
+        headers = {"Origin": ORIGIN, "Fly-Client-IP": "192.0.2.1"}
+        assert admin.password("wrong password!", headers=headers).status_code == 401
+
+    other = {"Origin": ORIGIN, "Fly-Client-IP": "198.51.100.1"}
+
+    assert admin.password(headers=other).status_code == 204
+
+
+def test_a_few_failures_from_many_addresses_do_not_lock_the_owner_out(admin):
+    trust_fly(admin)
+    for number in range(30):
+        headers = {"Origin": ORIGIN, "Fly-Client-IP": f"192.0.2.{number}"}
+        assert admin.password("wrong password!", headers=headers).status_code == 401
+
+    headers = {"Origin": ORIGIN, "Fly-Client-IP": "198.51.100.1"}
+
+    assert admin.password(headers=headers).status_code == 204
+
+
+def test_an_account_wide_flood_pauses_logins_only_briefly(admin, monkeypatch):
+    monkeypatch.setattr(throttle, "ACCOUNT_LIMIT", replace(throttle.ACCOUNT_LIMIT, failures=12))
+    trust_fly(admin)
+    for number in range(throttle.ACCOUNT_LIMIT.failures):
+        headers = {"Origin": ORIGIN, "Fly-Client-IP": f"10.0.0.{number}"}
+        assert admin.password("wrong password!", headers=headers).status_code == 401
+    headers = {"Origin": ORIGIN, "Fly-Client-IP": "198.51.100.1"}
+
+    locked = admin.password(headers=headers)
+
+    assert locked.status_code == 429
+    assert int(locked.headers["retry-after"]) <= 5 * 60
+    admin.clock.advance(5 * 60 + 1)
+    assert admin.password(headers=headers).status_code == 204
+
+
 def test_addresses_are_stored_only_as_keyed_hashes_and_purged(admin):
+    trust_fly(admin)
     headers = {"Origin": ORIGIN, "Fly-Client-IP": "203.0.113.9"}
     admin.password("wrong password!", headers=headers)
     with Session(admin.client.app.state.engine) as db:
@@ -262,7 +307,7 @@ def test_missing_keys_turn_the_admin_off(client):
     response = client.post(
         "/api/admin/login",
         json={"username": "owner", "password": PASSWORD},
-        headers={"Origin": "http://testserver"},
+        headers={"Origin": ORIGIN},
     )
 
     assert response.status_code == 503

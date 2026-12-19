@@ -73,7 +73,7 @@ def tags(db: SessionDep, now: Moment) -> list[TagCount]:
 
 @feed.api_route("/blog/rss.xml", methods=["GET", "HEAD"], include_in_schema=False)
 def rss_feed(request: Request, db: SessionDep, now: Moment) -> Response:
-    origin = request.app.state.settings.public_origin or str(request.base_url)
+    origin = request.app.state.settings.public_origin
     site = db.get(SiteSettings, 1) or SiteSettings()
     title = site.site_title or request.url.hostname or "Blog"
     body = rss.build(

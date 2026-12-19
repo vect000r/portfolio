@@ -15,11 +15,11 @@ class Limit:
     failures: int
     window: float
     lockout: float
+    max_lockout: float = 24 * 60 * 60
 
 
 IP_LIMIT = Limit(failures=5, window=15 * 60, lockout=15 * 60)
-ACCOUNT_LIMIT = Limit(failures=10, window=60 * 60, lockout=60 * 60)
-MAX_LOCKOUT = 24 * 60 * 60
+ACCOUNT_LIMIT = Limit(failures=200, window=60 * 60, lockout=5 * 60, max_lockout=5 * 60)
 RETENTION = 24 * 60 * 60
 ACCOUNT_KEY = "account"
 PURGE_INTERVAL = 60 * 60
@@ -47,7 +47,7 @@ def record_failure(db: Session, limits: dict[str, Limit], now: float) -> None:
         row.updated_at = now
         if row.level or len(recent) >= limit.failures:
             row.level += 1
-            row.locked_until = now + min(limit.lockout * 2 ** (row.level - 1), MAX_LOCKOUT)
+            row.locked_until = now + min(limit.lockout * 2 ** (row.level - 1), limit.max_lockout)
             recent = []
         row.failures = recent
 

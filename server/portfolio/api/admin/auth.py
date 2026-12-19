@@ -20,6 +20,7 @@ from portfolio.auth.deps import (
 from portfolio.auth.models import AdminUser
 from portfolio.auth.passwords import MAX_PASSWORD_LENGTH
 from portfolio.auth.secrets import AdminNotConfigured, require_keys
+from portfolio.clientip import client_address
 
 REJECTED = "Invalid username, password or code"
 
@@ -91,7 +92,7 @@ def log_out(
 
 def _attempt(request: Request, check):
     settings = request.app.state.settings
-    ip = request.headers.get("fly-client-ip", "local")
+    ip = client_address(request)
     try:
         require_keys(settings)
         with _one_attempt_at_a_time:

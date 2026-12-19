@@ -20,7 +20,7 @@ router = APIRouter(include_in_schema=False)
 
 
 def origin_of(request: Request) -> str:
-    return (request.app.state.settings.public_origin or str(request.base_url)).rstrip("/")
+    return request.app.state.settings.public_origin.rstrip("/")
 
 
 @router.api_route("/robots.txt", methods=READ)

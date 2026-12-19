@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy.orm import Session
 
 from portfolio.auth.deps import Now
+from portfolio.clientip import client_address
 from portfolio.stats import collect
 
 MAX_BODY_BYTES = 1024
@@ -20,10 +21,7 @@ class Hit(BaseModel):
 
 @router.post("/hit", status_code=204)
 async def hit(request: Request, now: Now) -> None:
-    address = request.headers.get("fly-client-ip") or (
-        request.client.host if request.client else ""
-    )
-    if not request.app.state.hit_limit.allows(address, now):
+    if not request.app.state.hit_limit.allows(client_address(request), now):
         raise HTTPException(status_code=429, detail="Too many requests")
     body = await _read_small(request)
     try:
@@ -50,8 +48,7 @@ async def _read_small(request: Request) -> bytes:
 
 
 def _own_origin(request: Request) -> str:
-    configured = request.app.state.settings.public_origin
-    return (configured or f"{request.url.scheme}://{request.headers.get('host', '')}").rstrip("/")
+    return request.app.state.settings.public_origin.rstrip("/")
 
 
 def _same_origin(request: Request, own: str) -> bool:

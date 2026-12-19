@@ -20,8 +20,7 @@ Now = Annotated[float, Depends(current_time)]
 
 
 def same_origin(request: Request, origin: Annotated[str | None, Header()] = None) -> None:
-    configured = request.app.state.settings.public_origin
-    expected = configured or f"{request.url.scheme}://{request.headers.get('host', '')}"
+    expected = request.app.state.settings.public_origin
     if origin != expected.rstrip("/"):
         raise HTTPException(status_code=403, detail="Origin not allowed")
 
